@@ -87,3 +87,21 @@ each other.
 The repo's `CLAUDE.md` holds the stack, commands, conventions, and session protocols, and
 `.claude/launch.json` defines the `dev-lan` server for the desktop app's preview. Start each
 session with `git pull` and by reading `docs/STATUS.md`.
+
+**Session-start prompt** (paste into a new Claude Code session; edit the "Today" line):
+
+```text
+New session on Album Timeline. Run the start-of-session protocol in CLAUDE.md:
+git pull, then read docs/STATUS.md. Use the teaching format from CLAUDE.md.
+
+First, in a few lines: where we left off, the next step, and any open question
+that blocks it. If this machine isn't set up yet (check node --version and that
+node_modules exists), walk me through docs/SETUP.md first.
+
+Today: pick up at Next steps item 1 in STATUS.md.
+
+Plan before coding anything non-trivial and ask me before deciding open
+questions. When I say we're wrapping up, run the end-of-session protocol:
+update STATUS.md and PORTFOLIO.md (including the glossary and milestone log),
+commit, push, and tell me exactly where we left off.
+```
