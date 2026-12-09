@@ -5,9 +5,17 @@
 
 ## Where we left off
 
-Project setup is finished: repo, toolchain, scaffold, docs, the iTunes data-source spike, and the
-first 10 curated albums. The iPhone playback test is recorded below. Next session starts at
+Session 1 (2026-12-08) ended here. Done: repo, toolchain, scaffold, docs, the automated part of
+the iTunes spike, and the first 10 curated albums. **Not done: the iPhone playback test**
+(the iPhone column in the spike table is still Pending). Next session starts at
 **Next steps** item 1.
+
+Notes for picking up:
+- This PC's Wi-Fi profile was still **Public** at the end of the session, which blocks the
+  iPhone from reaching the dev server. Switch it to Private first (SETUP.md step 6).
+- The first `git push` needs a GitHub sign-in through Git Credential Manager, which can't
+  prompt from Claude's non-interactive shell. Run the push in the Terminal panel. After one
+  sign-in, credentials are stored and later pushes work from anywhere.
 
 ## Goals
 
@@ -28,15 +36,19 @@ Build in order. Design so later phases don't need a rewrite.
 
 ## Next steps
 
-1. Implement the date rule in `checkReleasedAgainstSources` (`src/data/validate.ts`, marked
+1. **Finish the spike on the iPhone.** Run `npm run dev:lan`, open
+   `http://<Network IP>:5173/spikes/audio/` in Safari on the iPhone, run Tests 1–5, and record
+   the results in the spike table below. Then update the conclusion: if Test 3 passes,
+   "reuse one audio element" is confirmed as the iOS playback pattern.
+2. Implement the date rule in `checkReleasedAgainstSources` (`src/data/validate.ts`, marked
    `TODO(human)`) and replace the three `it.todo` tests in `src/data/albums.test.ts`.
-2. Decide open questions 1–3 below (they shape the data and the rules).
-3. Turn the probe into a curation script: given artist + album + song, draft an `albums.json`
+3. Decide open questions 1–3 below (they shape the data and the rules).
+4. Turn the probe into a curation script: given artist + album + song, draft an `albums.json`
    entry (IDs, preview, artwork, both source dates) for human review.
-4. Grow `albums.json` well past 10. One game draws at most 12 albums (1 starting + 9 correct
+5. Grow `albums.json` well past 10. One game draws at most 12 albums (1 starting + 9 correct
    + 2 strikes, assuming a wrongly placed album is discarded), so replayability needs a much
    larger pool.
-5. Plan the game state model (types + reducer in `src/game/`), then build the solo-play UI.
+6. Plan the game state model (types + reducer in `src/game/`), then build the solo-play UI.
 
 ## Open questions
 
@@ -112,7 +124,7 @@ tap-to-play page at `/spikes/audio/` on desktop Chromium and an iPhone.
 
 ### Conclusion
 
-**Use the iTunes Search API.** It meets every technical requirement for a static site with no
+**Use the iTunes Search API** (adopted; iPhone playback confirmation still pending). It meets every technical requirement for a static site with no
 backend: no auth, CORS-enabled, stable URLs that can live in `albums.json`, 30 s AAC previews
 that Safari supports natively. Deezer is worse for this architecture (no CORS, 15-minute URLs
 would force a proxy server). Spotify is ruled out by policy. The real risk is Apple's

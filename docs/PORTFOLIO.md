@@ -199,8 +199,9 @@ VS Code extension. How I direct and review it:
 - **I set the requirements and constraints up front:** game rules, a four-phase roadmap with
   "no rewrite" as a design constraint, iOS Safari as the target, no Spotify (policy), and
   "never trust API release dates blindly".
-- **I require verification before commitment:** the data source had to pass a recorded spike,
-  including a real-device test on my iPhone, before it was adopted.
+- **I require verification before commitment:** the data source had to pass a recorded spike
+  (API, media format, and CORS checks) before it was adopted; a real-device iPhone playback
+  test is the remaining check.
 - **I redirect mid-task:** partway through the spike I asked for release month as well as year,
   which changed the data model from year to `YYYY-MM`, and led to a MusicBrainz cross-check and
   provenance fields.
