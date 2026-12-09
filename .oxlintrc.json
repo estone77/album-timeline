@@ -4,5 +4,24 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/game/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              { "name": "react", "message": "src/game is pure game logic: no React. Put UI code in src/ui." },
+              { "name": "react-dom", "message": "src/game is pure game logic: no React. Put UI code in src/ui." }
+            ],
+            "patterns": [
+              { "group": ["**/ui/**", "**/App", "**/*.css"], "message": "src/game must not depend on UI code." }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }
