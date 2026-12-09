@@ -1,32 +1,14 @@
-# React + TypeScript + Vite
+# Album Timeline
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A mobile web game: hear a song, see the album cover, and place the album on a 10-slot
+timeline in order of original release. Three wrong placements and you're out.
 
-Currently, two official plugins are available:
+Built for iPhone Safari with Vite, React, and TypeScript. Early development: the project
+setup, data-source spike, and first curated albums are done; gameplay is next.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- [Status, roadmap, and decision log](docs/STATUS.md)
+- [Setup on a new machine](docs/SETUP.md)
+- [Project write-up](docs/PORTFOLIO.md)
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Album artwork and 30-second song previews come from the iTunes Search API and are
+provided courtesy of iTunes.
