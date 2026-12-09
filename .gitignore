@@ -20,6 +20,9 @@ coverage
 !.env.example
 *.local
 
+# Claude Code: personal settings stay local; shared launch config is committed
+.claude/settings.local.json
+
 # Editor directories and files (shared VS Code settings are committed)
 .vscode/*
 !.vscode/extensions.json

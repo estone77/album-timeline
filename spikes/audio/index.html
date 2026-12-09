@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Audio spike: iTunes previews on iOS Safari</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; background: #111; color: #eee; }
+      body { margin: 0; padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+      h1 { font-size: 1.25rem; margin: 0 0 4px; }
+      .ua { font-size: 0.7rem; color: #888; word-break: break-all; }
+      .tests { display: grid; gap: 8px; margin: 16px 0; }
+      .tests p { margin: 0; font-size: 0.85rem; color: #bbb; }
+      button { min-height: 44px; padding: 10px 14px; font-size: 1rem; border-radius: 10px; border: 0; background: #ff5c8a; color: #111; font-weight: 600; }
+      button.secondary { background: #333; color: #eee; }
+      .album { display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid #222; }
+      .album img { width: 72px; height: 72px; border-radius: 6px; }
+      .album .meta { font-size: 0.85rem; line-height: 1.3; }
+      .album .meta b { display: block; font-size: 0.95rem; }
+      .album .row { display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+      .album .status { font-size: 0.8rem; color: #9fd; }
+      .album a { font-size: 0.8rem; color: #ff9fbd; }
+      pre { white-space: pre-wrap; font-size: 0.75rem; background: #1b1b1b; padding: 10px; border-radius: 8px; }
+      footer { font-size: 0.75rem; color: #888; margin-top: 16px; }
+    </style>
+  </head>
+  <body>
+    <h1>Audio spike: iTunes previews</h1>
+    <div class="ua" id="ua"></div>
+
+    <section class="tests">
+      <p><b>Test 1</b>: tap ▶ on any album. Does audio play? Let one run to the end (30 s).</p>
+      <p><b>Test 2</b>: set the phone to silent (ring/silent switch or Action button), then tap ▶ again. Does it still play?</p>
+      <p><b>Test 3</b>: after Test 1, tap below. It waits 3 s, then plays the next album on the <i>same</i> audio element with no new tap.</p>
+      <button id="delayed-same">Test 3: delayed play, same element</button>
+      <p><b>Test 4</b>: same delay, but on a <i>brand-new</i> audio element (expected to be blocked on iOS).</p>
+      <button class="secondary" id="delayed-new">Test 4: delayed play, new element</button>
+      <p><b>Test 5</b>: fetch a preview URL live from the iTunes API in this browser (checks CORS).</p>
+      <button class="secondary" id="live-api">Test 5: live API lookup</button>
+    </section>
+
+    <!-- One shared element: iOS unlocks a media element on its first tap-initiated play(). -->
+    <audio id="player" preload="none"></audio>
+    <div id="albums"></div>
+
+    <h2 style="font-size: 1rem">Log</h2>
+    <pre id="log"></pre>
+
+    <footer>Previews provided courtesy of iTunes. Album artwork © the respective rights holders.</footer>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

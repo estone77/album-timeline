@@ -1,0 +1,681 @@
+{
+  "ranAt": "2026-12-09T02:49:04.815Z",
+  "node": "v26.14.0",
+  "deezer": {
+    "apiCorsHeader": null,
+    "previewHasExpiryToken": true,
+    "previewValidForMinutes": 15
+  },
+  "results": [
+    {
+      "artist": "The Beatles",
+      "album": "Sgt. Pepper's Lonely Hearts Club Band",
+      "song": "With a Little Help from My Friends",
+      "expectedDate": "1967-05-26",
+      "itunes": {
+        "searchCors": "*",
+        "artistId": 136975,
+        "editions": [
+          {
+            "collectionId": 1441164604,
+            "collectionName": "Sgt. Pepper's Lonely Hearts Club Band",
+            "apiDate": "1967-06-01"
+          },
+          {
+            "collectionId": 1573250333,
+            "collectionName": "Sgt. Pepper's Lonely Hearts Club Band (2017 Mix)",
+            "apiDate": "1967-05-26"
+          },
+          {
+            "collectionId": 1440881011,
+            "collectionName": "Sgt. Pepper's Lonely Hearts Club Band (Deluxe Edition) [2017 Remix & Remaster]",
+            "apiDate": "1967-06-01"
+          },
+          {
+            "collectionId": 1435552131,
+            "collectionName": "Sgt. Pepper's Lonely Hearts Club Band (Super Deluxe Edition) [2017 Remix & Remaster]",
+            "apiDate": "1967-05-26"
+          }
+        ],
+        "chosen": {
+          "collectionId": 1441164604,
+          "collectionName": "Sgt. Pepper's Lonely Hearts Club Band",
+          "apiDate": "1967-06-01"
+        },
+        "exactTitleMatch": true,
+        "track": {
+          "trackId": 1441164851,
+          "trackName": "With a Little Help From My Friends",
+          "trackApiDate": "1967-06-01",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0d/af/59/0daf59c2-2dbd-d343-500d-97776fac94e0/mzaf_11107756826099585353.plus.aac.p.m4a",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/6f/79/8d/6f798d84-7475-8525-fc91-f7b51b2b5a9b/00602567725428.rgb.jpg/600x600bb.jpg",
+          "storeUrl": "https://music.apple.com/us/album/with-a-little-help-from-my-friends/1441164604?i=1441164851&uo=4"
+        },
+        "preview": {
+          "status": 206,
+          "contentType": "audio/x-m4p",
+          "acceptRanges": "bytes",
+          "cors": "*",
+          "totalBytes": 1107486,
+          "durationSec": 30.02,
+          "codec": "mp4a",
+          "encrypted": false,
+          "moovFirst": true
+        }
+      },
+      "musicBrainz": {
+        "releaseGroupId": "9f7a4c28-8fa2-3113-929c-c47a9f7982c3",
+        "title": "Sgt. Pepper’s Lonely Hearts Club Band",
+        "firstReleaseDate": "1967-05-26"
+      },
+      "months": {
+        "expected": "1967-05",
+        "itunes": "1967-06",
+        "musicBrainz": "1967-05"
+      },
+      "monthsAgree": false,
+      "editionsWithDifferentMonth": 2
+    },
+    {
+      "artist": "Pink Floyd",
+      "album": "The Dark Side of the Moon",
+      "song": "Money",
+      "expectedDate": "1973-03-01",
+      "itunes": {
+        "searchCors": "*",
+        "artistId": 487143,
+        "editions": [
+          {
+            "collectionId": 1065973699,
+            "collectionName": "The Dark Side of the Moon",
+            "apiDate": "1973-03-01"
+          },
+          {
+            "collectionId": 1665303755,
+            "collectionName": "The Dark Side of the Moon (50th Anniversary) [Remastered]",
+            "apiDate": "1973-03-01"
+          },
+          {
+            "collectionId": 1665303573,
+            "collectionName": "The Dark Side of the Moon: Live at Wembley 1974 (Remastered)",
+            "apiDate": "2023-03-24"
+          }
+        ],
+        "chosen": {
+          "collectionId": 1065973699,
+          "collectionName": "The Dark Side of the Moon",
+          "apiDate": "1973-03-01"
+        },
+        "exactTitleMatch": true,
+        "track": {
+          "trackId": 1065973708,
+          "trackName": "Money",
+          "trackApiDate": "1973-03-01",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6d/43/69/6d43694d-0ab0-cac6-6778-d3831d043d37/mzaf_8557628658392699332.plus.aac.p.m4a",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/76/b0/3e76b0e3-762b-2286-a019-8afb19cee541/886445635829.jpg/600x600bb.jpg",
+          "storeUrl": "https://music.apple.com/us/album/money/1065973699?i=1065973708&uo=4"
+        },
+        "preview": {
+          "status": 206,
+          "contentType": "audio/x-m4p",
+          "acceptRanges": "bytes",
+          "cors": "*",
+          "totalBytes": 1038904,
+          "durationSec": 30.02,
+          "codec": "mp4a",
+          "encrypted": false,
+          "moovFirst": true
+        }
+      },
+      "musicBrainz": {
+        "releaseGroupId": "f5093c06-23e3-404f-aeaa-40f72885ee3a",
+        "title": "The Dark Side of the Moon",
+        "firstReleaseDate": "1973-03-24"
+      },
+      "months": {
+        "expected": "1973-03",
+        "itunes": "1973-03",
+        "musicBrainz": "1973-03"
+      },
+      "monthsAgree": true,
+      "editionsWithDifferentMonth": 1
+    },
+    {
+      "artist": "Fleetwood Mac",
+      "album": "Rumours",
+      "song": "Dreams",
+      "expectedDate": "1977-02-04",
+      "itunes": {
+        "searchCors": "*",
+        "artistId": 158038,
+        "editions": [
+          {
+            "collectionId": 594061854,
+            "collectionName": "Rumours",
+            "apiDate": "1977-02-04"
+          },
+          {
+            "collectionId": 651871544,
+            "collectionName": "Rumours (Deluxe Edition)",
+            "apiDate": "1977-02-04"
+          },
+          {
+            "collectionId": 651879763,
+            "collectionName": "Rumours (Super Deluxe Edition)",
+            "apiDate": "1977-02-04"
+          },
+          {
+            "collectionId": 1483708628,
+            "collectionName": "Rumours (2001 Remaster)",
+            "apiDate": "1977-02-04"
+          },
+          {
+            "collectionId": 1696829962,
+            "collectionName": "Rumours (Live)",
+            "apiDate": "2023-09-08"
+          }
+        ],
+        "chosen": {
+          "collectionId": 594061854,
+          "collectionName": "Rumours",
+          "apiDate": "1977-02-04"
+        },
+        "exactTitleMatch": true,
+        "track": {
+          "trackId": 594061856,
+          "trackName": "Dreams",
+          "trackApiDate": "1977-02-04",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d4/37/e7/d437e72a-c41b-332c-f196-bee295a9d673/mzaf_11574904347171701919.plus.aac.p.m4a",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/4d/13/ba/4d13bac3-d3d5-7581-2c74-034219eadf2b/081227970949.jpg/600x600bb.jpg",
+          "storeUrl": "https://music.apple.com/us/album/dreams/594061854?i=594061856&uo=4"
+        },
+        "preview": {
+          "status": 206,
+          "contentType": "audio/x-m4p",
+          "acceptRanges": "bytes",
+          "cors": "*",
+          "totalBytes": 1099627,
+          "durationSec": 30.02,
+          "codec": "mp4a",
+          "encrypted": false,
+          "moovFirst": true
+        }
+      },
+      "musicBrainz": {
+        "releaseGroupId": "416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6",
+        "title": "Rumours",
+        "firstReleaseDate": "1977-02-04"
+      },
+      "months": {
+        "expected": "1977-02",
+        "itunes": "1977-02",
+        "musicBrainz": "1977-02"
+      },
+      "monthsAgree": true,
+      "editionsWithDifferentMonth": 1
+    },
+    {
+      "artist": "Michael Jackson",
+      "album": "Thriller",
+      "song": "Billie Jean",
+      "expectedDate": "1982-11-29",
+      "itunes": {
+        "searchCors": "*",
+        "artistId": 32940,
+        "editions": [
+          {
+            "collectionId": 269572838,
+            "collectionName": "Thriller",
+            "apiDate": "1982-11-29"
+          },
+          {
+            "collectionId": 273048762,
+            "collectionName": "Thriller (25th Anniversary) [Deluxe Edition]",
+            "apiDate": "1982-11-30"
+          },
+          {
+            "collectionId": 1641780996,
+            "collectionName": "Thriller 40",
+            "apiDate": "2022-11-18"
+          },
+          {
+            "collectionId": 1290290904,
+            "collectionName": "Thriller (Steve Aoki Midnight Hour Remix) - Single",
+            "apiDate": "2017-09-29"
+          }
+        ],
+        "chosen": {
+          "collectionId": 269572838,
+          "collectionName": "Thriller",
+          "apiDate": "1982-11-29"
+        },
+        "exactTitleMatch": true,
+        "track": {
+          "trackId": 269573364,
+          "trackName": "Billie Jean",
+          "trackApiDate": "1982-11-29",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/dc/bc/8a/dcbc8a3e-4ce1-c00d-cc02-eda2212053c7/mzaf_8347559338388601510.plus.aac.p.m4a",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/32/4f/fd/324ffda2-9e51-8f6a-0c2d-c6fd2b41ac55/074643811224.jpg/600x600bb.jpg",
+          "storeUrl": "https://music.apple.com/us/album/billie-jean/269572838?i=269573364&uo=4"
+        },
+        "preview": {
+          "status": 206,
+          "contentType": "audio/x-m4p",
+          "acceptRanges": "bytes",
+          "cors": "*",
+          "totalBytes": 1046888,
+          "durationSec": 30.02,
+          "codec": "mp4a",
+          "encrypted": false,
+          "moovFirst": true
+        }
+      },
+      "musicBrainz": {
+        "releaseGroupId": "f32fab67-77dd-3937-addc-9062e28e4c37",
+        "title": "Thriller",
+        "firstReleaseDate": "1982-11-30"
+      },
+      "months": {
+        "expected": "1982-11",
+        "itunes": "1982-11",
+        "musicBrainz": "1982-11"
+      },
+      "monthsAgree": true,
+      "editionsWithDifferentMonth": 2
+    },
+    {
+      "artist": "Nirvana",
+      "album": "Nevermind",
+      "song": "Smells Like Teen Spirit",
+      "expectedDate": "1991-09-24",
+      "itunes": {
+        "searchCors": "*",
+        "artistId": 112018,
+        "editions": [
+          {
+            "collectionId": 1440783617,
+            "collectionName": "Nevermind",
+            "apiDate": "1991-09-24"
+          },
+          {
+            "collectionId": 1586410660,
+            "collectionName": "Nevermind (30th Anniversary Super Deluxe)",
+            "apiDate": "1991-09-24"
+          },
+          {
+            "collectionId": 1440823614,
+            "collectionName": "Nevermind (Super Deluxe Edition)",
+            "apiDate": "1991-09-24"
+          },
+          {
+            "collectionId": 1586895441,
+            "collectionName": "Nevermind (Deluxe Edition)",
+            "apiDate": "1991-09-24"
+          },
+          {
+            "collectionId": 1586417993,
+            "collectionName": "Nevermind (Deluxe)",
+            "apiDate": "1991-09-24"
+          }
+        ],
+        "chosen": {
+          "collectionId": 1440783617,
+          "collectionName": "Nevermind",
+          "apiDate": "1991-09-24"
+        },
+        "exactTitleMatch": true,
+        "track": {
+          "trackId": 1440783625,
+          "trackName": "Smells Like Teen Spirit",
+          "trackApiDate": "1991-09-10",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/65/49/4e/65494e02-b6d3-26d8-6b0c-9bd98dcf4d5d/mzaf_7665413316386155700.plus.aac.p.m4a",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/95/fd/b9/95fdb9b2-6d2b-92a6-97f2-51c1a6d77f1a/00602527874609.rgb.jpg/600x600bb.jpg",
+          "storeUrl": "https://music.apple.com/us/album/smells-like-teen-spirit/1440783617?i=1440783625&uo=4"
+        },
+        "preview": {
+          "status": 206,
+          "contentType": "audio/x-m4p",
+          "acceptRanges": "bytes",
+          "cors": "*",
+          "totalBytes": 1154702,
+          "durationSec": 30.02,
+          "codec": "mp4a",
+          "encrypted": false,
+          "moovFirst": true
+        }
+      },
+      "musicBrainz": {
+        "releaseGroupId": "1b022e01-4da6-387b-8658-8678046e4cef",
+        "title": "Nevermind",
+        "firstReleaseDate": "1991-09-24"
+      },
+      "months": {
+        "expected": "1991-09",
+        "itunes": "1991-09",
+        "musicBrainz": "1991-09"
+      },
+      "monthsAgree": true,
+      "editionsWithDifferentMonth": 0
+    },
+    {
+      "artist": "Radiohead",
+      "album": "OK Computer",
+      "song": "Karma Police",
+      "expectedDate": "1997-05-21",
+      "itunes": {
+        "searchCors": "*",
+        "artistId": 657515,
+        "editions": [
+          {
+            "collectionId": 1097861387,
+            "collectionName": "OK Computer",
+            "apiDate": "1997-05-21"
+          },
+          {
+            "collectionId": 1239489060,
+            "collectionName": "OK Computer OKNOTOK 1997 2017",
+            "apiDate": "1997-06-16"
+          }
+        ],
+        "chosen": {
+          "collectionId": 1097861387,
+          "collectionName": "OK Computer",
+          "apiDate": "1997-05-21"
+        },
+        "exactTitleMatch": true,
+        "track": {
+          "trackId": 1097861836,
+          "trackName": "Karma Police",
+          "trackApiDate": "1997-05-21",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/46/21/35/46213520-da4a-1806-0c59-5ca6ad008b4e/mzaf_5277404092043261430.plus.aac.p.m4a",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/07/60/ba/0760ba0f-148c-b18f-d0ff-169ee96f3af5/634904078164.png/600x600bb.jpg",
+          "storeUrl": "https://music.apple.com/us/album/karma-police/1097861387?i=1097861836&uo=4"
+        },
+        "preview": {
+          "status": 206,
+          "contentType": "audio/x-m4p",
+          "acceptRanges": "bytes",
+          "cors": "*",
+          "totalBytes": 1006959,
+          "durationSec": 30.02,
+          "codec": "mp4a",
+          "encrypted": false,
+          "moovFirst": true
+        }
+      },
+      "musicBrainz": {
+        "releaseGroupId": "b1392450-e666-3926-a536-22c65f834433",
+        "title": "OK Computer",
+        "firstReleaseDate": "1997-05-21"
+      },
+      "months": {
+        "expected": "1997-05",
+        "itunes": "1997-05",
+        "musicBrainz": "1997-05"
+      },
+      "monthsAgree": true,
+      "editionsWithDifferentMonth": 1
+    },
+    {
+      "artist": "Amy Winehouse",
+      "album": "Back to Black",
+      "song": "Rehab",
+      "expectedDate": "2006-10-27",
+      "itunes": {
+        "searchCors": "*",
+        "artistId": 13125609,
+        "editions": [
+          {
+            "collectionId": 1422677780,
+            "collectionName": "Back To Black",
+            "apiDate": "2006-10-27"
+          },
+          {
+            "collectionId": 1440823813,
+            "collectionName": "Back To Black (Deluxe Edition)",
+            "apiDate": "2006-10-27"
+          },
+          {
+            "collectionId": 1440856219,
+            "collectionName": "Back to Black",
+            "apiDate": "2006-10-27"
+          },
+          {
+            "collectionId": 1445278541,
+            "collectionName": "Back To Black (Remixes & B Sides) - EP",
+            "apiDate": "2007-01-01"
+          },
+          {
+            "collectionId": 6796405530,
+            "collectionName": "Back To Black (20th Anniversary Edition)",
+            "apiDate": "2006-10-27"
+          },
+          {
+            "collectionId": 1444431733,
+            "collectionName": "Back to Black (The Singles Remixes) - EP",
+            "apiDate": "2007-01-01"
+          }
+        ],
+        "chosen": {
+          "collectionId": 1422677780,
+          "collectionName": "Back To Black",
+          "apiDate": "2006-10-27"
+        },
+        "exactTitleMatch": true,
+        "track": {
+          "trackId": 1422677781,
+          "trackName": "Rehab",
+          "trackApiDate": "2006-10-23",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c0/7f/37/c07f37f1-a8e1-b093-f643-9e3bae02589b/mzaf_10374144630525520706.plus.aac.p.m4a",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/5a/72/3f/5a723fec-965d-3483-89f8-d66b79f88419/15UMGIM24224.rgb.jpg/600x600bb.jpg",
+          "storeUrl": "https://music.apple.com/us/album/rehab/1422677780?i=1422677781&uo=4"
+        },
+        "preview": {
+          "status": 206,
+          "contentType": "audio/x-m4p",
+          "acceptRanges": "bytes",
+          "cors": "*",
+          "totalBytes": 1001315,
+          "durationSec": 30.02,
+          "codec": "mp4a",
+          "encrypted": false,
+          "moovFirst": true
+        }
+      },
+      "musicBrainz": {
+        "releaseGroupId": "6eac2e57-ee50-36f8-b0c4-c4c847a2c098",
+        "title": "Back to Black",
+        "firstReleaseDate": "2006-10-30"
+      },
+      "months": {
+        "expected": "2006-10",
+        "itunes": "2006-10",
+        "musicBrainz": "2006-10"
+      },
+      "monthsAgree": true,
+      "editionsWithDifferentMonth": 2
+    },
+    {
+      "artist": "Adele",
+      "album": "21",
+      "song": "Rolling in the Deep",
+      "expectedDate": "2011-01-24",
+      "itunes": {
+        "searchCors": "*",
+        "artistId": 262836961,
+        "editions": [
+          {
+            "collectionId": 1544491232,
+            "collectionName": "21",
+            "apiDate": "2011-01-24"
+          }
+        ],
+        "chosen": {
+          "collectionId": 1544491232,
+          "collectionName": "21",
+          "apiDate": "2011-01-24"
+        },
+        "exactTitleMatch": true,
+        "track": {
+          "trackId": 1544491233,
+          "trackName": "Rolling in the Deep",
+          "trackApiDate": "2010-11-29",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4c/4f/03/4c4f032a-3d2b-853d-da81-996602355b42/mzaf_11625850023134180491.plus.aac.p.m4a",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/ca/25/ebca2596-cd1e-b295-91a3-771c868d0a79/191404113868.png/600x600bb.jpg",
+          "storeUrl": "https://music.apple.com/us/album/rolling-in-the-deep/1544491232?i=1544491233&uo=4"
+        },
+        "preview": {
+          "status": 206,
+          "contentType": "audio/x-m4p",
+          "acceptRanges": "bytes",
+          "cors": "*",
+          "totalBytes": 1073218,
+          "durationSec": 30.02,
+          "codec": "mp4a",
+          "encrypted": false,
+          "moovFirst": true
+        }
+      },
+      "musicBrainz": {
+        "releaseGroupId": "e4174758-d333-4a8e-a31f-dd0edd51518e",
+        "title": "21",
+        "firstReleaseDate": "2011-01-19"
+      },
+      "months": {
+        "expected": "2011-01",
+        "itunes": "2011-01",
+        "musicBrainz": "2011-01"
+      },
+      "monthsAgree": true,
+      "editionsWithDifferentMonth": 0
+    },
+    {
+      "artist": "Taylor Swift",
+      "album": "1989",
+      "song": "Shake It Off",
+      "expectedDate": "2014-10-27",
+      "itunes": {
+        "searchCors": "*",
+        "artistId": 159260351,
+        "editions": [
+          {
+            "collectionId": 1713845538,
+            "collectionName": "1989 (Taylor's Version) [Deluxe]",
+            "apiDate": "2023-10-27"
+          },
+          {
+            "collectionId": 1440935467,
+            "collectionName": "1989",
+            "apiDate": "2014-10-27"
+          },
+          {
+            "collectionId": 1708308989,
+            "collectionName": "1989 (Taylor's Version)",
+            "apiDate": "2023-10-27"
+          },
+          {
+            "collectionId": 1440933512,
+            "collectionName": "1989 (Deluxe Edition)",
+            "apiDate": "2014-10-27"
+          },
+          {
+            "collectionId": 1445765736,
+            "collectionName": "1989 (Big Machine Radio Release Special)",
+            "apiDate": "2014-10-27"
+          }
+        ],
+        "chosen": {
+          "collectionId": 1440935467,
+          "collectionName": "1989",
+          "apiDate": "2014-10-27"
+        },
+        "exactTitleMatch": true,
+        "track": {
+          "trackId": 1440936016,
+          "trackName": "Shake It Off",
+          "trackApiDate": "2014-08-19",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/04/86/32/048632f7-a5c5-0f5d-6213-a9e89c3a99b3/mzaf_8458239339293825693.plus.aac.p.m4a",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/89/4a/4a/894a4ab9-b0b0-9ea5-ca41-8da0b9b79453/14UMDIM03405.rgb.jpg/600x600bb.jpg",
+          "storeUrl": "https://music.apple.com/us/album/shake-it-off/1440935467?i=1440936016&uo=4"
+        },
+        "preview": {
+          "status": 206,
+          "contentType": "audio/x-m4p",
+          "acceptRanges": "bytes",
+          "cors": "*",
+          "totalBytes": 1070864,
+          "durationSec": 30.02,
+          "codec": "mp4a",
+          "encrypted": false,
+          "moovFirst": true
+        }
+      },
+      "musicBrainz": {
+        "releaseGroupId": "4d9ec1c2-58ec-48a4-aa0a-916718adead0",
+        "title": "1989",
+        "firstReleaseDate": "2014-10-24"
+      },
+      "months": {
+        "expected": "2014-10",
+        "itunes": "2014-10",
+        "musicBrainz": "2014-10"
+      },
+      "monthsAgree": true,
+      "editionsWithDifferentMonth": 2
+    },
+    {
+      "artist": "Billie Eilish",
+      "album": "When We All Fall Asleep, Where Do We Go?",
+      "song": "bad guy",
+      "expectedDate": "2019-03-29",
+      "itunes": {
+        "searchCors": "*",
+        "artistId": 1065981054,
+        "editions": [
+          {
+            "collectionId": 1450695723,
+            "collectionName": "WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?",
+            "apiDate": "2019-03-29"
+          }
+        ],
+        "chosen": {
+          "collectionId": 1450695723,
+          "collectionName": "WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?",
+          "apiDate": "2019-03-29"
+        },
+        "exactTitleMatch": true,
+        "track": {
+          "trackId": 1450695739,
+          "trackName": "bad guy",
+          "trackApiDate": "2019-03-29",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c3/87/1f/c3871f7e-3260-d615-1c66-5fdca2c3a48f/mzaf_10721331211699880949.plus.aac.p.m4a",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/1a/37/d1/1a37d1b1-8508-54f2-f541-bf4e437dda76/19UMGIM05028.rgb.jpg/600x600bb.jpg",
+          "storeUrl": "https://music.apple.com/us/album/bad-guy/1450695723?i=1450695739&uo=4"
+        },
+        "preview": {
+          "status": 206,
+          "contentType": "audio/x-m4p",
+          "acceptRanges": "bytes",
+          "cors": "*",
+          "totalBytes": 1060807,
+          "durationSec": 30.02,
+          "codec": "mp4a",
+          "encrypted": false,
+          "moovFirst": true
+        }
+      },
+      "musicBrainz": {
+        "releaseGroupId": "72375978-a9a1-4254-b957-85565c716b7e",
+        "title": "WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?",
+        "firstReleaseDate": "2019-03-29"
+      },
+      "months": {
+        "expected": "2019-03",
+        "itunes": "2019-03",
+        "musicBrainz": "2019-03"
+      },
+      "monthsAgree": true,
+      "editionsWithDifferentMonth": 0
+    }
+  ]
+}
