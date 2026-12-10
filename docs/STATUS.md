@@ -1,18 +1,14 @@
 # Status
 
-**Last updated:** 2026-12-08
+**Last updated:** 2026-12-09
 **Current phase:** 1 (solo play, local only). Setup complete; no gameplay built yet.
 
 ## Where we left off
 
-Session 1 (2026-12-08) ended here. Done: repo, toolchain, scaffold, docs, the automated part of
-the iTunes spike, and the first 10 curated albums. **Not done: the iPhone playback test**
-(the iPhone column in the spike table is still Pending). Next session starts at
-**Next steps** item 1.
+Session 2 (2026-12-09): the iTunes spike is complete (iPhone playback passes all 5 tests).
+In progress: **Next steps** item 2, the date-trust rule in `checkReleasedAgainstSources`.
 
 Notes for picking up:
-- This PC's Wi-Fi profile was still **Public** at the end of the session, which blocks the
-  iPhone from reaching the dev server. Switch it to Private first (SETUP.md step 6).
 - The first `git push` needs a GitHub sign-in through Git Credential Manager, which can't
   prompt from Claude's non-interactive shell. Run the push in the Terminal panel. After one
   sign-in, credentials are stored and later pushes work from anywhere.
@@ -36,10 +32,7 @@ Build in order. Design so later phases don't need a rewrite.
 
 ## Next steps
 
-1. **Finish the spike on the iPhone.** Run `npm run dev:lan`, open
-   `http://<Network IP>:5173/spikes/audio/` in Safari on the iPhone, run Tests 1–5, and record
-   the results in the spike table below. Then update the conclusion: if Test 3 passes,
-   "reuse one audio element" is confirmed as the iOS playback pattern.
+1. ~~Finish the spike on the iPhone.~~ Done 2026-12-09: all 5 tests pass.
 2. Implement the date rule in `checkReleasedAgainstSources` (`src/data/validate.ts`, marked
    `TODO(human)`) and replace the three `it.todo` tests in `src/data/albums.test.ts`.
 3. Decide open questions 1–3 below (they shape the data and the rules).
@@ -116,15 +109,17 @@ tap-to-play page at `/spikes/audio/` on desktop Chromium and an iPhone.
 
 | Test | Desktop Chromium | iPhone Safari |
 | --- | --- | --- |
-| 1. Tap ▶ plays; full 30 s | Pass (30.0 s) | Pending |
-| 2. Plays with phone on silent | n/a | Pending |
-| 3. Delayed play (3 s, no tap) on the already-unlocked element | Pass | Pending |
-| 4. Delayed play (3 s, no tap) on a new element | Pass (Chrome's sticky activation) | Pending |
-| 5. Live API call from the browser (CORS) | Pass | Pending |
+| 1. Tap ▶ plays; full 30 s | Pass (30.0 s) | Pass |
+| 2. Plays with phone on silent | n/a | Pass |
+| 3. Delayed play (3 s, no tap) on the already-unlocked element | Pass | Pass |
+| 4. Delayed play (3 s, no tap) on a new element | Pass (Chrome's sticky activation) | Pass |
+| 5. Live API call from the browser (CORS) | Pass | Pass |
+
+iPhone column run by the owner on 2026-12-09.
 
 ### Conclusion
 
-**Use the iTunes Search API** (adopted; iPhone playback confirmation still pending). It meets every technical requirement for a static site with no
+**Use the iTunes Search API** (adopted; iPhone playback confirmed 2026-12-09: all 5 tests pass, so tap-to-unlock plus reusing one audio element is the confirmed iOS pattern). It meets every technical requirement for a static site with no
 backend: no auth, CORS-enabled, stable URLs that can live in `albums.json`, 30 s AAC previews
 that Safari supports natively. Deezer is worse for this architecture (no CORS, 15-minute URLs
 would force a proxy server). Spotify is ruled out by policy. The real risk is Apple's
