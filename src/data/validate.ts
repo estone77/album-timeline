@@ -26,6 +26,12 @@ export function validateAlbum(album: Album): string[] {
  */
 export function checkReleasedAgainstSources(album: Album): string[] {
   const sourceMonths = Object.values(album.dateSources).map((date) => date.slice(0, 7))
-  // TODO(human): replace this placeholder with the rule that makes a curated month trustworthy.
-  return sourceMonths.length > 0 ? [] : ['no date sources recorded']
+  if (sourceMonths.length === 0) return ['no date sources recorded']
+  // YYYY-MM strings sort chronologically, so the first after sorting is the earliest.
+  const earliest = [...sourceMonths].sort()[0]
+  const sourcesDisagree = new Set(sourceMonths).size > 1
+  const problems: string[] = []
+  // TODO(human): strict rule. Push a message when (1) `released` is not `earliest`,
+  // and (2) the sources disagree but `album.note` is missing or blank.
+  return problems
 }

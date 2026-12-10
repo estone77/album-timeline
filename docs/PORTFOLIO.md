@@ -54,6 +54,11 @@ move them behind a realtime multiplayer backend without a rewrite.
 - **Month precision (`YYYY-MM`).** Sources disagreed on the exact day for half the sample, while
   months agreed 9/10. ISO 8601 year-month strings sort correctly as plain text and avoid
   time-zone bugs from parsing `Date` objects.
+- **Strict date-validation rule.** `released` must equal the earliest month across the
+  sources, and a `note` is required whenever sources disagree. This enforces the "earliest
+  worldwide release" convention in code rather than only in documentation. Trade-off: if a
+  curator knows an earlier date than both sources, they must add a third source to pass.
+  Specified test-first (tests written 2026-12-09; implementation in progress).
 - **Game state as a pure reducer (planned).** A pure function is deterministic and testable,
   and the same code can run in the browser (phases 1–3) or on an authoritative server (phase 4).
 - **Repository hygiene for two operating systems.** `.gitattributes` normalizes line endings to
@@ -89,7 +94,9 @@ move them behind a realtime multiplayer backend without a rewrite.
   format by parsing the MP4 header from a 64 KB range request (no full download, per Apple's
   terms), and compared Deezer on the same checks; built a tap-to-play test page for the iPhone.
 - *Result:* iTunes passed every automated check (30.02 s AAC, 206 range support, CORS `*`,
-  stable URLs); Deezer failed on CORS and 15-minute URL expiry.
+  stable URLs); Deezer failed on CORS and 15-minute URL expiry. On a real iPhone, all 5
+  playback tests passed (including silent mode and delayed play on an unlocked element),
+  confirming the tap-to-unlock, single-audio-element pattern.
 
 ## Skills and concepts demonstrated
 
@@ -180,6 +187,17 @@ move them behind a realtime multiplayer backend without a rewrite.
 | Authoritative server | The server whose copy of game state is the official one | Phase 4 plan |
 | Pass-and-play | Multiplayer by handing one device between players | Phase 2 |
 | Realtime backend | A server that pushes state changes to clients instantly | Phase 4 |
+| Idempotent | Safe to run more than once with the same result | Why setup steps weren't re-run |
+| Working tree | The files on disk, compared against the last commit | `git status` |
+| Upstream tracking branch | The remote branch a local branch compares itself against | `main` ↔ `origin/main` |
+| Mojibake | Garbled text from reading a file in the wrong character encoding | PowerShell 5.1 edit, reverted |
+| Invariant | A condition that must always hold for data to be valid | Date rule in `validate.ts` |
+| Corroboration | Confirming a value against an independent source | iTunes vs MusicBrainz dates |
+| Test-driven development (TDD) | Write a failing test first, then the code that makes it pass | Strict date-rule tests |
+| Red-green-refactor | TDD cycle: failing test, passing code, then clean up | Date-rule tests |
+| Test fixture | Known, controlled data a test runs against | `make()` in `albums.test.ts` |
+| Guard clause | An early return that handles an invalid case first | No-sources check in `validate.ts` |
+| Lexicographic sort | Sorting by text order; for `YYYY-MM` strings it equals date order | Finding the earliest source month |
 
 ## Milestone log
 
@@ -190,6 +208,8 @@ move them behind a realtime multiplayer backend without a rewrite.
 | 2026-12-08 | iTunes Search API spike: probe script, results, Deezer comparison, iPhone test page |
 | 2026-12-08 | First 10 curated albums with month-precision release dates cross-checked against MusicBrainz, plus data-quality tests |
 | 2026-12-08 | Project docs: CLAUDE.md, STATUS, SETUP, PORTFOLIO |
+| 2026-12-09 | iTunes spike completed: all 5 playback tests pass in iPhone Safari |
+| 2026-12-09 | Strict release-date rule chosen and specified as 5 unit tests (implementation in progress) |
 
 ## AI-assisted development workflow
 
@@ -200,8 +220,11 @@ VS Code extension. How I direct and review it:
   "no rewrite" as a design constraint, iOS Safari as the target, no Spotify (policy), and
   "never trust API release dates blindly".
 - **I require verification before commitment:** the data source had to pass a recorded spike
-  (API, media format, and CORS checks) before it was adopted; a real-device iPhone playback
-  test is the remaining check.
+  (API, media format, and CORS checks) and a real-device iPhone playback test, which I ran
+  myself.
+- **I write the core rules myself:** for logic that encodes a design decision (e.g. the
+  release-date validation rule), I choose the policy, the agent writes tests that pin it down,
+  and I implement the function.
 - **I redirect mid-task:** partway through the spike I asked for release month as well as year,
   which changed the data model from year to `YYYY-MM`, and led to a MusicBrainz cross-check and
   provenance fields.

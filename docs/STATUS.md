@@ -6,7 +6,10 @@
 ## Where we left off
 
 Session 2 (2026-12-09): the iTunes spike is complete (iPhone playback passes all 5 tests).
-In progress: **Next steps** item 2, the date-trust rule in `checkReleasedAgainstSources`.
+The strict date rule was chosen and written as 5 tests. **`npm test` currently shows 3 failing
+tests on purpose** (TDD "red" step): they pass once the `TODO(human)` in
+`checkReleasedAgainstSources` (`src/data/validate.ts`) is filled in. Next session starts at
+**Next steps** item 2.
 
 Notes for picking up:
 - The first `git push` needs a GitHub sign-in through Git Credential Manager, which can't
@@ -33,8 +36,9 @@ Build in order. Design so later phases don't need a rewrite.
 ## Next steps
 
 1. ~~Finish the spike on the iPhone.~~ Done 2026-12-09: all 5 tests pass.
-2. Implement the date rule in `checkReleasedAgainstSources` (`src/data/validate.ts`, marked
-   `TODO(human)`) and replace the three `it.todo` tests in `src/data/albums.test.ts`.
+2. Implement the strict date rule in `checkReleasedAgainstSources` (`src/data/validate.ts`,
+   marked `TODO(human)`): two `if` checks that push a message when `released !== earliest`, and
+   when `sourcesDisagree` with a blank `note`. Done when all 17 tests in `npm test` pass.
 3. Decide open questions 1–3 below (they shape the data and the rules).
 4. Turn the probe into a curation script: given artist + album + song, draft an `albums.json`
    entry (IDs, preview, artwork, both source dates) for human review.
@@ -137,4 +141,5 @@ promotional-use terms (open question 1), not the technology.
 | 2026-12-08 | iTunes Search API for artwork and previews | Spike results above |
 | 2026-12-08 | Store `released` as `YYYY-MM`, earliest worldwide release; keep iTunes and MusicBrainz dates in `dateSources`; explain conflicts in `note` | User asked for month as well as year; sources disagree on days; provenance makes every date auditable |
 | 2026-12-08 | Find albums by iTunes artist-ID lookup, not keyword search | Keyword search ranked tribute albums above the originals and missed 2 of 10 |
+| 2026-12-09 | Strict date rule: `released` must equal the earliest month in `dateSources`; a `note` is required when sources disagree | Enforces the "earliest worldwide" convention in code, not just in docs. Trade-off: a curator who knows an earlier date than both sources must add a third source |
 | 2026-12-08 | Game rules will live in `src/game/` as pure logic; lint rule forbids React/UI imports there | Phase 4 can run the same rules on a server without a rewrite |
