@@ -1,8 +1,8 @@
 # Album Timeline: project write-up
 
 A running record for presenting this project. Everything here was actually built or decided;
-dates are in the milestone log. Status as of 2026-12-29: setup, data-source validation, date-validation rule, and the
-545-album pool selection done; curation script and gameplay not yet built.
+dates are in the milestone log. Status as of 2026-12-30: setup, data-source validation, date-validation rule, 545-album pool
+selection, and curation script done (piloted on 30 albums); full curation run and gameplay next.
 
 ## Summary
 
@@ -250,6 +250,20 @@ move them behind a server without a rewrite.
 | PATH | The list of folders the shell searches for commands | Python check |
 | Exit code | A program's numeric result; 0 usually means success | `winget` returned 20 = no match |
 | Stacked bar chart | Bars split into colored segments per category | Pool picker |
+| ETL pipeline | Extract data from sources, transform it, load it into a target | Curation script |
+| Type stripping | Running TypeScript by deleting the type annotations, with no compile step | `node scripts/curate.ts` |
+| Predicate | A function that answers yes/no about its input | `triage()` |
+| Triage queue | Items an automated check couldn't settle, set aside for a human | `curation/review.json` |
+| Memoization / cache | Storing a result so the same request isn't repeated | `curation/cache/` |
+| Resumable run | A long job that continues where it stopped after a crash | Curation script |
+| Fuzzy match | Accepting a close-but-not-equal name; here it only ever flags, never accepts | `bestMatch` |
+| Pilot run | A small trial run to measure results before the full job | 30-album curation pilot |
+| Lucene query syntax | The search syntax MusicBrainz uses; some characters are operators | `lucene()` escaping |
+| Phrase query | A quoted search that matches words in order | `artist:"Mumford & Sons"` |
+| HTTP 503 | "Service unavailable"; MusicBrainz's response when busy or rate limiting | Pilot fetches |
+| Official release status | MusicBrainz's label separating real releases from promos and bootlegs | Earliest-date fix |
+| Partial date | A date known only to the month or year (`1975-05`, `1959`) | `dateSources` |
+| Placeholder value | A stand-in that looks like data but means "unknown" | iTunes `YYYY-01-01` |
 
 ## Milestone log
 
@@ -266,6 +280,8 @@ move them behind a server without a rewrite.
 | 2026-12-29 | Pool picker page built (chart, era targets, selectable candidates); 4 rounds of owner refinement |
 | 2026-12-29 | Final 545-album pool frozen as `curation/seed-albums.json` |
 | 2026-12-29 | Strict release-date rule implemented; all 17 tests pass |
+| 2026-12-30 | Curation script built (`scripts/curate.ts`) and piloted on 30 albums: 60% auto-accepted at first, 77% after fixes |
+| 2026-12-30 | Date rule extended to partial source dates (`YYYY`, `YYYY-MM`); iTunes `-01-01` placeholders flagged; 33 tests pass |
 
 ## AI-assisted development workflow
 

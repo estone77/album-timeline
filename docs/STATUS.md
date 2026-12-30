@@ -12,8 +12,8 @@ considered and reverted). The album pool is final: 545 albums in `curation/seed-
 chosen in the pool picker (`docs/pool-picker.html`; private artifact
 https://claude.ai/artifact/7DrpAE1SihLKY84Czz3k9V). The strict date rule is implemented; all
 17 tests pass. Session 4 (2026-12-30): curation script built (`scripts/curate.ts`) and piloted on 30 albums.
-**Next:** decide whether `dateSources` may hold partial dates (`YYYY`, `YYYY-MM`) and whether to
-flag iTunes `-01-01` dates, then do the full run (Next steps 5).
+Partial source dates are now allowed and iTunes `-01-01` dates are flagged (decision log).
+**Next:** the full run (Next steps 5), at an off-peak hour for MusicBrainz.
 
 Notes for picking up:
 - **Windows + Vitest:** run `npm test` from a working directory with an UPPERCASE drive letter
@@ -22,12 +22,12 @@ Notes for picking up:
 - **MusicBrainz 503s:** heavy on 2026-12-29/30 even at 1 request/1.1 s ("server is currently
   busy"); it can also return an empty 200 under load. The script now sends a User-Agent with
   the repo URL as contact (owner approved). Run the full curation at an off-peak hour.
-- **Curation pilot (30 albums):** 21 auto-accepted (70%), 9 flagged, all real data problems:
-  year-only MusicBrainz dates (Mingus Ah Um, Velvet Underground & Nico), month with no day
-  (Red Headed Stranger), iTunes `YYYY-01-01` placeholder (Surfin' U.S.A.), MusicBrainz official
-  releases dated early (Violator, Is This It), seed fixes (At San Quentin's title is "Johnny Cash
-  at San Quentin"; Catch a Fire was credited to "The Wailers"), and The Fat of the Land (0
-  MusicBrainz results, cause unknown). Full run: ~1.7 h, projected ~375 accepted / ~160 review.
+- **Curation pilot (30 albums):** 23 auto-accepted (77%) after allowing partial dates. 7 flagged,
+  all real data problems: iTunes `-01-01` placeholder (Surfin' U.S.A.), MusicBrainz official
+  releases dated early (Violator, Is This It), collaboration filed under the first artist on
+  iTunes (Velvet Underground & Nico), seed fixes (At San Quentin's title is "Johnny Cash at San
+  Quentin"; Catch a Fire was credited to "The Wailers"), and The Fat of the Land (0 MusicBrainz
+  results, cause unknown). Full run: ~1.7 h, projected ~410 accepted / ~125 review.
 - The first `git push` needs a GitHub sign-in through Git Credential Manager, which can't
   prompt from Claude's non-interactive shell. Run the push in the Terminal panel. After one
   sign-in, credentials are stored and later pushes work from anywhere.
@@ -203,3 +203,6 @@ promotional-use terms (open question 1), not the technology.
 | 2026-12-29 | Curation script (`scripts/curate.ts`, `npm run curate`): auto-accept only when `validateAlbum` returns no problems, the artist, album and song matches are all exact, and the found year is within 1 of the seed's `approxYear`; everything else goes to `curation/review.json` with reasons | Owner approved. Two sources that agree confirm a date, not the album: the match and year checks catch a wrong-album match |
 | 2026-12-29 | Curation drafts go to `curation/accepted.json` and `review.json`, never straight into `albums.json`; raw API JSON cached in `curation/cache/` (gitignored) | A re-run is idempotent and an interrupted run resumes. Only metadata is cached, never preview audio (Apple's terms) |
 | 2026-12-29 | Pilot run of 30 albums, spread evenly across the years, before the full ~1.5 h run | Owner's call: see the flag rate before spending the full run |
+| 2026-12-30 | MusicBrainz date = earliest date among the release group's OFFICIAL releases, not the group's `first-release-date` | The group date counts promos: Violator, Californication and Is This It came out months early in the pilot |
+| 2026-12-30 | `dateSources` may hold partial dates (`YYYY`, `YYYY-MM`). Periods agree when one contains the other; `released` must be a month some source reports, and no source may point earlier | Owner's call. MusicBrainz often knows only the year for pre-1980 albums; the full-date rule flagged albums that both sources agree on |
+| 2026-12-30 | Flag iTunes `YYYY-01-01` dates for review | Owner's call. iTunes uses January 1st as a year-only placeholder (Surfin' U.S.A.: 1963-01-01, actual 1963-03-25) |

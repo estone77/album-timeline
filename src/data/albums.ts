@@ -27,7 +27,10 @@ export interface Album {
     /** Link to the song on Apple Music (shown next to the preview, per Apple's terms). */
     storeUrl: string
   }
-  /** Full dates from each independent source, kept so every `released` value can be audited. */
+  /**
+   * Dates from each independent source, kept so every `released` value can be audited.
+   * ISO 8601 at the precision the source gives: "1959-10-01", or partial "1975-05" / "1959".
+   */
   dateSources: {
     itunes: string
     musicBrainz: string

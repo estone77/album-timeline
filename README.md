@@ -8,7 +8,8 @@ try to beat your high score. Name the artist for a gold border and the song for 
 - **Phase 2 (later):** multiplayer on a 10-slot timeline.
 
 Built for iPhone Safari with Vite, React, and TypeScript. Early development: the project
-setup, data-source spike, and first curated albums are done; gameplay is next.
+setup, data-source spike, 545-album pool, and curation script are done; next is the full
+curation run, then gameplay.
 
 - [Status, roadmap, and decision log](docs/STATUS.md)
 - [Setup on a new machine](docs/SETUP.md)

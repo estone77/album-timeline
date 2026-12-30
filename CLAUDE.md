@@ -23,6 +23,7 @@ Primary target: iPhone / iOS Safari. Roadmap and status live in `docs/STATUS.md`
 | `npm test` | Vitest, once (`npm run test:watch` to re-run on save) |
 | `npm run lint` | Oxlint |
 | `npm run build` | Type-check, then production build into `dist/` |
+| `npm run curate` | Draft `albums.json` entries from the seed list (`-- --sample 30` for a pilot; ~1.7 h in full) |
 | `npm run spike:itunes` | Re-run the iTunes/MusicBrainz probe (rate-limited, ~2 min) |
 
 ## Layout
@@ -32,7 +33,9 @@ Primary target: iPhone / iOS Safari. Roadmap and status live in `docs/STATUS.md`
 - `src/ui/` (planned): React components.
 - `src/data/`: `albums.json` (curated source of truth), `albums.ts` (types), `validate.ts` (data-quality checks).
 - `curation/`: `seed-albums.json`, the final 545-album pool (artist, album, song, genre, approximate
-  year). Input to the curation script, which drafts full `albums.json` entries. Years are unverified.
+  year; years unverified). The curation script writes `accepted.json` and `review.json` here
+  and caches API responses in `curation/cache/` (gitignored).
+- `scripts/`: Node scripts run with npm (`curate.ts`: the curation script). Node 26 runs `.ts` directly.
 - `spikes/`: experiments and their recorded results. Not part of the production build.
 - `docs/`: STATUS, SETUP, PORTFOLIO.
 
@@ -40,7 +43,9 @@ Primary target: iPhone / iOS Safari. Roadmap and status live in `docs/STATUS.md`
 
 - **Release dates:** `released` is the ORIGINAL release month, ISO 8601 `YYYY-MM`, earliest
   release worldwide (a US-date switch was considered and reverted on 2026-12-29). Never copy an API date unchecked: cross-check iTunes against MusicBrainz,
-  keep both full dates in `dateSources`, and explain any conflict in `note`.
+  keep both dates in `dateSources` (ISO 8601 at the source's precision: `YYYY-MM-DD`, or
+  partial `YYYY-MM` / `YYYY` when that's all a source knows), and explain any conflict in `note`.
+  An iTunes date of `YYYY-01-01` is usually a year-only placeholder: never trust its month.
 - **Apple terms:** stream previews only (never download or cache the audio). Show a
   "Listen on Apple Music" link and "provided courtesy of iTunes" attribution near previews.
 - **iOS audio:** start playback from a tap; reuse one `HTMLAudioElement`. See STATUS.md spike results.

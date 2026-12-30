@@ -47,4 +47,31 @@ describe('checkReleasedAgainstSources (strict: earliest source month)', () => {
     expect(checkReleasedAgainstSources(make('1967-05', '1967-06-01', '1967-05-26'))).toHaveLength(1)
     expect(checkReleasedAgainstSources(make('1967-05', '1967-06-01', '1967-05-26', '  '))).toHaveLength(1)
   })
+
+  describe('partial source dates', () => {
+    it('accepts a month when the other source gives only the same year', () => {
+      expect(checkReleasedAgainstSources(make('1959-10', '1959-10-01', '1959'))).toEqual([])
+    })
+
+    it('accepts a month when the other source gives the same month without a day', () => {
+      expect(checkReleasedAgainstSources(make('1975-05', '1975-05-01', '1975-05'))).toEqual([])
+    })
+
+    it('flags a year-only source that points to an earlier year', () => {
+      const problems = checkReleasedAgainstSources(make('1960-02', '1960-02-01', '1959', 'explained'))
+      expect(problems).toEqual(['released "1960-02" is not the earliest: a source reports 1959'])
+    })
+
+    it('flags an album when no source gives a month', () => {
+      expect(checkReleasedAgainstSources(make('1959-01', '1959', '1959'))).toEqual([
+        'no source reports a month, only a year',
+      ])
+    })
+
+    it('rejects malformed partial dates', () => {
+      expect(validateAlbum(make('1959-10', '1959-10-01', '1959-13'))).toContain(
+        'dateSources.musicBrainz "1959-13" is not YYYY, YYYY-MM or YYYY-MM-DD',
+      )
+    })
+  })
 })

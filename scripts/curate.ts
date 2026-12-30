@@ -41,6 +41,11 @@ export interface Facts {
   songMatch: MatchQuality
   hasPreview: boolean
   musicBrainzFound: boolean
+  /**
+   * iTunes date is January 1st, which iTunes uses as a placeholder when it knows only the year
+   * (Surfin' U.S.A.: iTunes 1963-01-01, actual 1963-03-25). Its month can't be trusted.
+   */
+  itunesPlaceholderDate: boolean
   /** validateAlbum's messages for the draft; empty means the data passes every check. */
   problems: string[]
   /** Year of the drafted `released` month, or null if no source gave a date. */
@@ -62,6 +67,7 @@ export function triage(facts: Facts): string[] {
   for (const field of ['artistMatch', 'albumMatch', 'songMatch'] as const) {
     if (facts[field] !== 'exact') reasons.push(`${field.replace('Match', '')}: ${facts[field]}`)
   }
+  if (facts.itunesPlaceholderDate) reasons.push('itunes date is a -01-01 placeholder (year only?)')
   // A null year is already in `problems` (empty dates fail the format checks).
   if (facts.releasedYear !== null && Math.abs(facts.releasedYear - facts.approxYear) > 1) {
     reasons.push(`year ${facts.releasedYear} vs approx ${facts.approxYear}`)
@@ -338,6 +344,7 @@ export async function lookup(seed: Seed): Promise<Lookup> {
       songMatch: it.songMatch,
       hasPreview: Boolean(it.track?.previewUrl),
       musicBrainzFound: Boolean(mb.group),
+      itunesPlaceholderDate: itunesDate.endsWith('-01-01'),
       problems: validateAlbum(draft),
       releasedYear: released ? Number(released.slice(0, 4)) : null,
       approxYear: seed.approxYear,
