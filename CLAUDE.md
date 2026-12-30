@@ -31,6 +31,8 @@ Primary target: iPhone / iOS Safari. Roadmap and status live in `docs/STATUS.md`
   DOM, or UI imports (Oxlint enforces this), so phase 2 (multiplayer) can run the same code on a server.
 - `src/ui/` (planned): React components.
 - `src/data/`: `albums.json` (curated source of truth), `albums.ts` (types), `validate.ts` (data-quality checks).
+- `curation/`: `seed-albums.json`, the final 545-album pool (artist, album, song, genre, approximate
+  year). Input to the curation script, which drafts full `albums.json` entries. Years are unverified.
 - `spikes/`: experiments and their recorded results. Not part of the production build.
 - `docs/`: STATUS, SETUP, PORTFOLIO.
 

@@ -82,7 +82,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 <body>
 <header class="band"><div class="wrap">
   <h1>Album pool picker</h1>
-  <p>Choose the ~500 albums the game draws from. Tap an album to switch it in or out; the chart and era targets update as you go. Unticked albums at the bottom of each decade are alternates.</p>
+  <p>The final 545-album pool (frozen 2026-12-29 into curation/seed-albums.json). Tap an album to switch it in or out; the chart and era targets update as you go. Unticked albums at the bottom of each decade are alternates.</p>
   <div class="stats" id="stats"></div>
 </div></header>
 
@@ -699,14 +699,14 @@ const albums = RAW.split('\n').map((line, i) => {
 const gIndex = Object.fromEntries(G.map((x, i) => [x[0], i]));
 const BINS = []; for (let y = 1950; y <= 2015; y += 5) BINS.push([y, Math.min(y + 4, 2016)]);
 const ERAS = [
-  { name: '1950–1964', from: 1950, to: 1964, lo: 35, hi: 50 },
-  { name: '1965–1979', from: 1965, to: 1979, lo: 160, hi: 190 },
-  { name: '1980–1989', from: 1980, to: 1989, lo: 90, hi: 105 },
-  { name: '1990–2000', from: 1990, to: 2000, lo: 90, hi: 105 },
-  { name: '2001–2007', from: 2001, to: 2007, lo: 38, hi: 50 },
-  { name: '2008–2016', from: 2008, to: 2016, lo: 38, hi: 50 },
-  { name: 'Pop 2008–16', test: a => a.g === 'P' && a.year >= 2008, lo: 0, hi: 18 },
-  { name: 'Rap 2010–16', test: a => a.g === 'H' && a.year >= 2010, lo: 0, hi: 12 },
+  { name: '1950–1964', from: 1950, to: 1964, lo: 38, hi: 55 },
+  { name: '1965–1979', from: 1965, to: 1979, lo: 174, hi: 208 },
+  { name: '1980–1989', from: 1980, to: 1989, lo: 98, hi: 115 },
+  { name: '1990–2000', from: 1990, to: 2000, lo: 98, hi: 115 },
+  { name: '2001–2007', from: 2001, to: 2007, lo: 41, hi: 55 },
+  { name: '2008–2016', from: 2008, to: 2016, lo: 41, hi: 55 },
+  { name: 'Pop 2008–16', test: a => a.g === 'P' && a.year >= 2008, lo: 0, hi: 20 },
+  { name: 'Rap 2010–16', test: a => a.g === 'H' && a.year >= 2010, lo: 0, hi: 14 },
 ];
 const STORE = 'album-pool-picker-v3';
 const $ = id => document.getElementById(id);
@@ -733,7 +733,7 @@ function renderStats() {
   const pct = sel.length ? Math.round(core / sel.length * 100) : 0;
   const artists = new Set(sel.map(a => a.artist)).size;
   $('stats').innerHTML = [
-    [sel.length, 'albums selected', 'target 500'],
+    [sel.length, 'albums selected', 'final: 545'],
     [pct + '%', 'from 1965–2000', 'your favourite era'],
     [artists, 'different artists', 'max ' + Math.max(0, ...Object.values(sel.reduce((m, a) => (m[a.artist] = (m[a.artist] || 0) + 1, m), {}))) + ' by one artist'],
     [albums.length - sel.length, 'on the bench', 'alternates and removed'],

@@ -8,8 +8,8 @@
 Session 3 (2026-12-29): goals revised (see Goals, Roadmap, decision log). Single player is
 phase 1; the 10-slot timeline moves to phase 2 (multiplayer). Release dates stay "earliest
 worldwide" (a switch to US dates was considered and reverted the same day). The album pool
-becomes a 500-album static catalog; candidates are being chosen in the pool picker
-(`docs/pool-picker.html`). **`npm test` shows 3 failing tests on purpose** (TDD "red" step):
+is final: 545 albums, frozen into `curation/seed-albums.json` (chosen in the pool picker,
+`docs/pool-picker.html`). **`npm test` shows 3 failing tests on purpose** (TDD "red" step):
 they pass once the `TODO(human)` in `checkReleasedAgainstSources` is filled in.
 
 Notes for picking up:
@@ -32,7 +32,7 @@ Notes for picking up:
   song earns a **platinum border**. The two are independent: naming the song does not credit
   the artist. Neither answer is revealed while the other is being guessed. Answer fields
   autocomplete from a dropdown as the player types.
-- **Album pool:** a static catalog of ~500 curated albums (`albums.json`), released
+- **Album pool:** a static catalog of 545 curated albums (`albums.json`), released
   1950–2016, weighted toward 1965–2000, with only a small share of 2008–2016 pop and 2010–2016
   rap. Each game shuffles the catalog and draws at random; genre and decade filters come later.
 - Deployed as a static site on a free hosting tier, so friends can play from a link in
@@ -57,12 +57,12 @@ Notes for picking up:
 2. Implement the strict date rule in `checkReleasedAgainstSources` (`src/data/validate.ts`,
    marked `TODO(human)`): two `if` checks that push a message when `released !== earliest`, and
    when `sourcesDisagree` with a blank `note`. Done when all 17 tests in `npm test` pass.
-3. **Choose the 500-album pool** in the pool picker (`docs/pool-picker.html`; private artifact copy:
+3. ~~**Choose the album pool**~~ Done 2026-12-29: 545 albums in `curation/seed-albums.json`. Chosen in the pool picker (`docs/pool-picker.html`; private artifact copy:
    https://claude.ai/artifact/7DrpAE1SihLKY84Czz3k9V). Owner refines the candidate list, then we freeze it as a seed list.
 4. Turn the probe into a curation script: given artist + album + song, draft an `albums.json`
    entry (IDs, preview, artwork, source dates). Auto-accept when iTunes and MusicBrainz agree on
    the month; flag only conflicts and missing previews for owner review.
-5. Run the script over the seed list to grow `albums.json` to ~500.
+5. Run the script over the seed list (`curation/seed-albums.json`) to grow `albums.json` to 545.
 6. Decide the bonus-guess open questions (6–9 below).
 7. Plan the game state model (types + reducer in `src/game/`), then build the single-player UI.
 
@@ -178,5 +178,6 @@ promotional-use terms (open question 1), not the technology.
 | 2026-12-29 | Pool target raised to 500; no country albums (folk kept); all first-round alternates included; +15 pop, +12 jazz (1968–82, leaning fusion) | Owner refinement in the pool picker, round 1 |
 | 2026-12-29 | Round 2: country restored; round-1 pop additions removed; 15 pop albums from 1997–2016 added (pool now 521) | Owner refinement in the pool picker |
 | 2026-12-29 | Round 3: owner selected 24 alternates (pool now 545) | Owner refinement in the pool picker |
+| 2026-12-29 | Pool final at 545 albums; frozen as `curation/seed-albums.json` (artist, album, song, genre, approximate year), separate from the picker page | Owner's call. A data-only file can be edited and diffed without risk of breaking page code |
 | 2026-12-29 | No per-album owner review: auto-accept when sources agree on the month, review only flagged conflicts | Owner doesn't want to review 300 entries; the spike showed ~90% of months agree |
 | 2026-12-29 | Bonus guesses: artist (gold border) and song (platinum border), guessed independently, autocomplete dropdown | Owner's feature request; details in open questions 6–9 |
