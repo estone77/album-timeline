@@ -18,8 +18,8 @@
     "dev:lan": "vite --host",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "node scripts/vitest.ts run",
+    "test:watch": "node scripts/vitest.ts",
     "preview": "vite preview",
     "spike:itunes": "node spikes/itunes/probe.mjs",
     "curate": "node scripts/curate.ts"
