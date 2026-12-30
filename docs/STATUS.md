@@ -33,7 +33,7 @@ Notes for picking up:
   the artist. Neither answer is revealed while the other is being guessed. Answer fields
   autocomplete from a dropdown as the player types.
 - **Album pool:** a static catalog of ~500 curated albums (`albums.json`), released
-  1950–2016, no country (folk only), weighted toward 1965–2000, with only a small share of 2008–2016 pop and 2010–2016
+  1950–2016, weighted toward 1965–2000, with only a small share of 2008–2016 pop and 2010–2016
   rap. Each game shuffles the catalog and draws at random; genre and decade filters come later.
 - Deployed as a static site on a free hosting tier, so friends can play from a link in
   iPhone Safari. Mobile-first; iPhone / iOS Safari is the main target.
@@ -176,5 +176,6 @@ promotional-use terms (open question 1), not the technology.
 | 2026-12-29 | Album pool = static curated catalog; each game shuffles it and draws at random | No API returns "well-known albums"; live fetches would bring unchecked reissue dates and hit rate limits. A bundled JSON file loads instantly and costs nothing to host |
 | 2026-12-29 | Pool target ~300 albums, 1950–2016, weighted to 1965–2000; pop 2008–16 and rap 2010–16 kept small | Owner's taste; avoids "greatest albums" lists that over-weight recent pop and rap |
 | 2026-12-29 | Pool target raised to 500; no country albums (folk kept); all first-round alternates included; +15 pop, +12 jazz (1968–82, leaning fusion) | Owner refinement in the pool picker, round 1 |
+| 2026-12-29 | Round 2: country restored; round-1 pop additions removed; 15 pop albums from 1997–2016 added (pool now 521) | Owner refinement in the pool picker |
 | 2026-12-29 | No per-album owner review: auto-accept when sources agree on the month, review only flagged conflicts | Owner doesn't want to review 300 entries; the spike showed ~90% of months agree |
 | 2026-12-29 | Bonus guesses: artist (gold border) and song (platinum border), guessed independently, autocomplete dropdown | Owner's feature request; details in open questions 6–9 |

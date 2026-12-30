@@ -128,7 +128,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 {
 const G = [
   ['R','Rock','--g1'],['P','Pop','--g2'],['S','Soul, R&B & reggae','--g3'],['H','Hip-hop','--g4'],
-  ['A','Alternative, punk & indie','--g5'],['C','Folk','--g6'],['J','Jazz & blues','--g7'],['E','Electronic & dance','--g8']
+  ['A','Alternative, punk & indie','--g5'],['C','Country & folk','--g6'],['J','Jazz & blues','--g7'],['E','Electronic & dance','--g8']
 ];
 // Artist|Album|Year|Genre|Song ; leading * = alternate (unticked by default)
 const RAW = `Elvis Presley|Elvis Presley|1956|R|Blue Suede Shoes
@@ -270,7 +270,7 @@ Neil Young|Harvest|1972|C|Heart of Gold
 Crosby, Stills, Nash & Young|Déjà Vu|1970|C|Teach Your Children
 Cat Stevens|Tea for the Tillerman|1970|C|Wild World
 John Denver|Poems, Prayers & Promises|1971|C|Take Me Home, Country Roads
-Linda Ronstadt|Heart Like a Wheel|1974|R|You're No Good
+Linda Ronstadt|Heart Like a Wheel|1974|C|You're No Good
 Ramones|Ramones|1976|A|Blitzkrieg Bop
 Sex Pistols|Never Mind the Bollocks, Here's the Sex Pistols|1977|A|Anarchy in the U.K.
 The Clash|London Calling|1979|A|London Calling
@@ -492,21 +492,6 @@ Macklemore & Ryan Lewis|The Heist|2012|H|Thrift Shop
 Kanye West|808s & Heartbreak|2008|H|Love Lockdown
 Hozier|Hozier|2014|A|Take Me to Church
 Rihanna|Loud|2010|P|Only Girl (In the World)
-The Beach Boys|The Beach Boys Today!|1965|P|Help Me, Rhonda
-Dionne Warwick|Valley of the Dolls|1968|P|I Say a Little Prayer
-The 5th Dimension|The Age of Aquarius|1969|P|Aquarius/Let the Sunshine In
-Elton John|Elton John|1970|P|Your Song
-ABBA|Super Trouper|1980|P|The Winner Takes It All
-Olivia Newton-John|Physical|1981|P|Physical
-Madonna|Madonna|1983|P|Holiday
-Culture Club|Colour by Numbers|1983|P|Karma Chameleon
-Daryl Hall & John Oates|H2O|1982|P|Maneater
-Whitney Houston|Whitney|1987|P|I Wanna Dance with Somebody (Who Loves Me)
-Mariah Carey|Mariah Carey|1990|P|Vision of Love
-Michael Jackson|Dangerous|1991|P|Black or White
-Cher|Believe|1998|P|Believe
-NSYNC|No Strings Attached|2000|P|Bye Bye Bye
-Gwen Stefani|Love. Angel. Music. Baby.|2004|P|Hollaback Girl
 Miles Davis|In a Silent Way|1969|J|In a Silent Way
 Mahavishnu Orchestra|The Inner Mounting Flame|1971|J|Meeting of the Spirits
 Return to Forever|Light as a Feather|1973|J|Spain
@@ -662,7 +647,49 @@ The Weeknd|Beauty Behind the Madness|2015|S|Can't Feel My Face
 *Leon Bridges|Coming Home|2015|S|Coming Home
 *Phoenix|Wolfgang Amadeus Phoenix|2009|A|1901
 *The National|High Violet|2010|A|Bloodbuzz Ohio
-*Sam Smith|In the Lonely Hour|2014|P|Stay with Me`;
+*Sam Smith|In the Lonely Hour|2014|P|Stay with Me
+Johnny Cash|Johnny Cash with His Hot and Blue Guitar|1957|C|I Walk the Line
+Patsy Cline|Showcase|1961|C|Crazy
+Marty Robbins|Gunfighter Ballads and Trail Songs|1959|C|El Paso
+Johnny Cash|At Folsom Prison|1968|C|Folsom Prison Blues
+Glen Campbell|Wichita Lineman|1968|C|Wichita Lineman
+Johnny Cash|At San Quentin|1969|C|A Boy Named Sue
+Willie Nelson|Red Headed Stranger|1975|C|Blue Eyes Crying in the Rain
+Dolly Parton|Jolene|1974|C|Jolene
+Kenny Rogers|The Gambler|1978|C|The Gambler
+Waylon Jennings|Dreaming My Dreams|1975|C|Are You Sure Hank Done It This Way
+Randy Travis|Storms of Life|1986|C|On the Other Hand
+Willie Nelson|Always on My Mind|1982|C|Always on My Mind
+George Strait|Ocean Front Property|1987|C|All My Ex's Live in Texas
+Garth Brooks|No Fences|1990|C|Friends in Low Places
+Alan Jackson|Don't Rock the Jukebox|1991|C|Chattahoochee
+Shania Twain|Come On Over|1997|C|Man! I Feel Like a Woman!
+Dixie Chicks|Wide Open Spaces|1998|C|Wide Open Spaces
+Johnny Cash|American IV: The Man Comes Around|2002|C|Hurt
+Carrie Underwood|Some Hearts|2005|C|Before He Cheats
+Taylor Swift|Fearless|2008|C|Love Story
+Chris Stapleton|Traveller|2015|C|Tennessee Whiskey
+Hanson|Middle of Nowhere|1997|P|MMMBop
+Savage Garden|Savage Garden|1997|P|Truly Madly Deeply
+Smash Mouth|Astro Lounge|1999|P|All Star
+Christina Aguilera|Christina Aguilera|1999|P|Genie in a Bottle
+Britney Spears|Oops!... I Did It Again|2000|P|Oops!... I Did It Again
+P!nk|Missundaztood|2001|P|Get the Party Started
+Kylie Minogue|Fever|2001|P|Can't Get You Out of My Head
+Justin Timberlake|Justified|2002|P|Cry Me a River
+Maroon 5|Songs About Jane|2002|P|This Love
+Britney Spears|In the Zone|2003|P|Toxic
+Nelly Furtado|Loose|2006|P|Promiscuous
+Lady Gaga|The Fame Monster|2009|P|Bad Romance
+Kesha|Animal|2010|P|TiK ToK
+Taylor Swift|Red|2012|P|We Are Never Ever Getting Back Together
+Justin Bieber|Purpose|2015|P|Sorry
+*Jennifer Lopez|On the 6|1999|P|If You Had My Love
+*Christina Aguilera|Stripped|2002|P|Beautiful
+*James Blunt|Back to Bedlam|2004|P|You're Beautiful
+*Fergie|The Dutchess|2006|P|Big Girls Don't Cry
+*Bruno Mars|Unorthodox Jukebox|2012|P|Locked Out of Heaven
+*Ellie Goulding|Halcyon|2012|P|Burn`;
 
 const albums = RAW.split('\n').map((line, i) => {
   const alt = line.startsWith('*');
