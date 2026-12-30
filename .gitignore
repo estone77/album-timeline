@@ -37,3 +37,6 @@ coverage
 # OS files
 .DS_Store
 Thumbs.db
+
+# Curation script: raw API responses (JSON metadata only), rebuilt by npm run curate
+curation/cache/

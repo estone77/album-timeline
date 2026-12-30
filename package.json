@@ -21,7 +21,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
-    "spike:itunes": "node spikes/itunes/probe.mjs"
+    "spike:itunes": "node spikes/itunes/probe.mjs",
+    "curate": "node scripts/curate.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

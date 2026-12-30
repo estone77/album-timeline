@@ -11,10 +11,23 @@ moves to phase 2 (multiplayer). Release dates stay "earliest worldwide" (a US-da
 considered and reverted). The album pool is final: 545 albums in `curation/seed-albums.json`,
 chosen in the pool picker (`docs/pool-picker.html`; private artifact
 https://claude.ai/artifact/7DrpAE1SihLKY84Czz3k9V). The strict date rule is implemented; all
-17 tests pass. **Next session starts at Next steps 4: plan the curation script** (plan first,
-show the owner, then build).
+17 tests pass. Session 4 (2026-12-30): curation script built (`scripts/curate.ts`) and piloted on 30 albums.
+**Next:** decide whether `dateSources` may hold partial dates (`YYYY`, `YYYY-MM`) and whether to
+flag iTunes `-01-01` dates, then do the full run (Next steps 5).
 
 Notes for picking up:
+- **Windows + Vitest:** run `npm test` from a working directory with an UPPERCASE drive letter
+  (`C:\...`). The VS Code shell starts in `c:\...`, which makes Vitest load its runner twice and
+  every suite fails with `Cannot read properties of undefined (reading 'config')`.
+- **MusicBrainz 503s:** heavy on 2026-12-29/30 even at 1 request/1.1 s ("server is currently
+  busy"); it can also return an empty 200 under load. The script now sends a User-Agent with
+  the repo URL as contact (owner approved). Run the full curation at an off-peak hour.
+- **Curation pilot (30 albums):** 21 auto-accepted (70%), 9 flagged, all real data problems:
+  year-only MusicBrainz dates (Mingus Ah Um, Velvet Underground & Nico), month with no day
+  (Red Headed Stranger), iTunes `YYYY-01-01` placeholder (Surfin' U.S.A.), MusicBrainz official
+  releases dated early (Violator, Is This It), seed fixes (At San Quentin's title is "Johnny Cash
+  at San Quentin"; Catch a Fire was credited to "The Wailers"), and The Fat of the Land (0
+  MusicBrainz results, cause unknown). Full run: ~1.7 h, projected ~375 accepted / ~160 review.
 - The first `git push` needs a GitHub sign-in through Git Credential Manager, which can't
   prompt from Claude's non-interactive shell. Run the push in the Terminal panel. After one
   sign-in, credentials are stored and later pushes work from anywhere.
@@ -61,7 +74,7 @@ Notes for picking up:
    when `sourcesDisagree` with a blank `note`. Done when all 17 tests in `npm test` pass.
 3. ~~**Choose the album pool**~~ Done 2026-12-29: 545 albums in `curation/seed-albums.json`. Chosen in the pool picker (`docs/pool-picker.html`; private artifact copy:
    https://claude.ai/artifact/7DrpAE1SihLKY84Czz3k9V). Owner refines the candidate list, then we freeze it as a seed list.
-4. Turn the probe into a curation script: given artist + album + song, draft an `albums.json`
+4. ~~Turn the probe into a curation script~~ Built 2026-12-30 (`npm run curate`; pilot 21/30 auto-accepted). Was: given artist + album + song, draft an `albums.json`
    entry (IDs, preview, artwork, source dates). Auto-accept when iTunes and MusicBrainz agree on
    the month; flag only conflicts and missing previews for owner review.
 5. Run the script over the seed list (`curation/seed-albums.json`) to grow `albums.json` to 545.
@@ -187,3 +200,6 @@ promotional-use terms (open question 1), not the technology.
 | 2026-12-29 | Pool final at 545 albums; frozen as `curation/seed-albums.json` (artist, album, song, genre, approximate year), separate from the picker page | Owner's call. A data-only file can be edited and diffed without risk of breaking page code |
 | 2026-12-29 | No per-album owner review: auto-accept when sources agree on the month, review only flagged conflicts | Owner doesn't want to review 300 entries; the spike showed ~90% of months agree |
 | 2026-12-29 | Bonus guesses: artist (gold border) and song (platinum border), guessed independently, autocomplete dropdown | Owner's feature request; details in open questions 6–9 |
+| 2026-12-29 | Curation script (`scripts/curate.ts`, `npm run curate`): auto-accept only when `validateAlbum` returns no problems, the artist, album and song matches are all exact, and the found year is within 1 of the seed's `approxYear`; everything else goes to `curation/review.json` with reasons | Owner approved. Two sources that agree confirm a date, not the album: the match and year checks catch a wrong-album match |
+| 2026-12-29 | Curation drafts go to `curation/accepted.json` and `review.json`, never straight into `albums.json`; raw API JSON cached in `curation/cache/` (gitignored) | A re-run is idempotent and an interrupted run resumes. Only metadata is cached, never preview audio (Apple's terms) |
+| 2026-12-29 | Pilot run of 30 albums, spread evenly across the years, before the full ~1.5 h run | Owner's call: see the flag rate before spending the full run |
