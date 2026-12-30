@@ -1,7 +1,7 @@
 # Album Timeline
 
 A mobile web game: hear a song, see the album cover, and place the album on a timeline in
-order of US release. Keep building the timeline until you make three wrong placements, and
+order of original release. Keep building the timeline until you make three wrong placements, and
 try to beat your high score. Name the artist for a gold border and the song for a platinum one.
 
 - **Phase 1 (in progress):** single player, endless mode, playable from a link in iPhone Safari.

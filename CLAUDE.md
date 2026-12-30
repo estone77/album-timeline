@@ -1,6 +1,6 @@
 # Album Timeline: project guide
 
-Mobile web game: place albums on a timeline in order of US release.
+Mobile web game: place albums on a timeline in order of original release.
 Phase 1 (current): single player, endless mode (3 strikes, local high score), bonus borders for
 naming the artist (gold) or song (platinum). Phase 2 (later): multiplayer on a 10-slot timeline.
 Primary target: iPhone / iOS Safari. Roadmap and status live in `docs/STATUS.md`.
@@ -36,9 +36,8 @@ Primary target: iPhone / iOS Safari. Roadmap and status live in `docs/STATUS.md`
 
 ## Conventions
 
-- **Release dates:** `released` is the ORIGINAL release month, ISO 8601 `YYYY-MM`, of the
-  first US release (decided 2026-12-29; data, validator, and tests still use "earliest
-  worldwide" until the migration in STATUS.md next steps 2). Never copy an API date unchecked: cross-check iTunes against MusicBrainz,
+- **Release dates:** `released` is the ORIGINAL release month, ISO 8601 `YYYY-MM`, earliest
+  release worldwide (a US-date switch was considered and reverted on 2026-12-29). Never copy an API date unchecked: cross-check iTunes against MusicBrainz,
   keep both full dates in `dateSources`, and explain any conflict in `note`.
 - **Apple terms:** stream previews only (never download or cache the audio). Show a
   "Listen on Apple Music" link and "provided courtesy of iTunes" attribution near previews.

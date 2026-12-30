@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Album pool picker</title>
+<meta name="claude:search" content="A planning tool for choosing the album pool of a music timeline game. A stacked bar chart shows how the selected albums spread across release years and genres, with target ranges per era; below it, a searchable list of candidate albums can be switched in or out. Looks like a record-shop catalogue with a red label band. Also called a playlist curator or album shortlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#efefef);--mute:light-dark(#5f5f5f,#a0a0a0);
+  --line:light-dark(#e6e6e6,#2c2c2c);--panel:light-dark(#f6f6f6,#1b1b1b);
+  --label:light-dark(#d7332a,#a3241d);--accent:light-dark(#c42a22,#ff6b5e);
+  --ok:light-dark(#006c10,#53c556);--warn:light-dark(#a35a00,#f2a600);
+  --g1:light-dark(#257de0,#338ced);--g2:light-dark(#f47230,#e76624);--g3:light-dark(#00b894,#00a888);--g4:light-dark(#f2a600,#d28e05);
+  --g5:light-dark(#ee7fac,#e24d8b);--g6:light-dark(#008a17,#0aac23);--g7:light-dark(#6a4ce2,#9887ef);--g8:light-dark(#ec4647,#eb6263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--label);color:#fff}
+h1{font:800 clamp(32px,5vw,52px)/1.05 Archivo,system-ui,sans-serif;margin:0 0 8px}
+header p{margin:0;max-width:68ch;opacity:.92}
+h2{font:800 24px/1.15 Archivo,system-ui,sans-serif;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}
+.stat{background:rgba(255,255,255,.12);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font:800 30px/1.1 Archivo,system-ui,sans-serif}
+.stat span{font-size:14px}
+.stat small{display:block;font-size:13px;opacity:.85}
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.chart{position:relative}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;height:300px;align-items:end;border-bottom:1px solid var(--mute)}
+.col{display:flex;flex-direction:column-reverse;gap:2px;height:100%;justify-content:flex-start;cursor:pointer;border-radius:4px;outline-offset:2px}
+.col:hover,.col:focus-visible{background:var(--panel)}
+.seg{width:100%;border-radius:0}
+.col .seg:last-child{border-radius:4px 4px 0 0}
+.ticks{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
+.ticks span:nth-child(even){visibility:hidden}
+@media(min-width:620px){.ticks span:nth-child(even){visibility:visible}}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.15);min-width:170px;display:none;z-index:5}
+.tip b{display:block;margin-bottom:4px}
+.tip div{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 12px;min-height:36px;font:14px Inter,system-ui,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.eras{display:grid;gap:12px}
+.era{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.track{position:relative;height:14px;background:var(--panel);border-radius:4px}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:4px}
+.target{position:absolute;top:-4px;bottom:-4px;background:var(--accent);opacity:.25;border-left:2px solid var(--accent);border-right:2px solid var(--accent)}
+.era em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.era em.off{color:var(--warn);font-weight:600}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+input[type=search],select{font:16px Inter,system-ui,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+button.act{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.decade{margin-top:22px}
+.decade h3{font:800 20px/1.2 Archivo,system-ui,sans-serif;margin:0 0 8px;display:flex;gap:10px;align-items:baseline}
+.decade h3 span{font:14px Inter,system-ui,sans-serif;color:var(--mute)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:6px}
+.al{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg);color:var(--ink);text-align:left;font:inherit;width:100%;min-height:52px}
+.al .box{width:22px;height:22px;border-radius:5px;border:2px solid var(--mute);display:grid;place-items:center;font-size:14px;color:var(--bg)}
+.al[aria-pressed=true] .box{background:var(--ink);border-color:var(--ink)}
+.al[aria-pressed=false]{opacity:.55}
+.al strong{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.al small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.al .yr{font-size:13px;color:var(--mute);text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.tag{font-size:12px;border:1px solid var(--accent);color:var(--accent);border-radius:4px;padding:0 5px}
+.copyout{width:100%;min-height:120px;margin-top:12px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel);color:var(--ink);display:none}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:no-preference){.seg,.fill{transition:height .2s,width .2s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Album pool picker</h1>
+  <p>Choose the ~300 albums the game draws from. Tap an album to switch it in or out; the chart and era targets update as you go. Unticked albums at the bottom of each decade are alternates.</p>
+  <div class="stats" id="stats"></div>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap top">
+  <div>
+    <h2>Spread by release year and genre</h2>
+    <div class="chart" id="chart">
+      <div class="bars" id="bars" role="img" aria-label="Stacked bars of selected albums per five-year span, split by genre"></div>
+      <div class="ticks" id="ticks"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="legend" id="legend" aria-label="Genre filter"></div>
+  </div>
+  <div>
+    <h2>Era targets</h2>
+    <div class="eras" id="eras"></div>
+    <p class="note">Shaded band = target range. Counts turn amber when outside it. Years are from memory and get checked against MusicBrainz when the curation script runs.</p>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Candidates</h2>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search artist, album or song" aria-label="Search">
+    <select id="show" aria-label="Show">
+      <option value="all">All candidates</option>
+      <option value="in">Selected only</option>
+      <option value="out">Not selected</option>
+      <option value="changed">Changed by me</option>
+    </select>
+    <button class="act" id="copy">Copy my changes</button>
+    <button class="act ghost" id="reset">Reset</button>
+  </div>
+  <textarea class="copyout" id="out" readonly aria-label="Your changes"></textarea>
+  <div id="decades"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Candidate list drafted by Claude for review; release years are approximate until verified. Paste "Copy my changes" into the chat to refine the list.</div></footer>
+
+<script>
+{
+const G = [
+  ['R','Rock','--g1'],['P','Pop','--g2'],['S','Soul, R&B & reggae','--g3'],['H','Hip-hop','--g4'],
+  ['A','Alternative, punk & indie','--g5'],['C','Country & folk','--g6'],['J','Jazz & blues','--g7'],['E','Electronic & dance','--g8']
+];
+// Artist|Album|Year|Genre|Song ; leading * = alternate (unticked by default)
+const RAW = `Elvis Presley|Elvis Presley|1956|R|Blue Suede Shoes
+Chuck Berry|Chuck Berry Is on Top|1959|R|Johnny B. Goode
+Buddy Holly & the Crickets|The "Chirping" Crickets|1957|R|That'll Be the Day
+Little Richard|Here's Little Richard|1957|R|Tutti Frutti
+The Everly Brothers|The Everly Brothers|1958|R|Bye Bye Love
+Miles Davis|Kind of Blue|1959|J|So What
+The Dave Brubeck Quartet|Time Out|1959|J|Take Five
+John Coltrane|Giant Steps|1960|J|Giant Steps
+Stan Getz & João Gilberto|Getz/Gilberto|1964|J|The Girl from Ipanema
+Muddy Waters|At Newport 1960|1960|J|Got My Mojo Working
+Frank Sinatra|In the Wee Small Hours|1955|P|In the Wee Small Hours of the Morning
+Frank Sinatra|Songs for Swingin' Lovers!|1956|P|I've Got You Under My Skin
+Harry Belafonte|Calypso|1956|P|Day-O (The Banana Boat Song)
+Ray Charles|Modern Sounds in Country and Western Music|1962|S|I Can't Stop Loving You
+Ray Charles|What'd I Say|1959|S|What'd I Say
+Sam Cooke|Ain't That Good News|1964|S|A Change Is Gonna Come
+James Brown|Live at the Apollo|1963|S|I'll Go Crazy
+The Supremes|Where Did Our Love Go|1964|S|Baby Love
+Johnny Cash|Johnny Cash with His Hot and Blue Guitar|1957|C|I Walk the Line
+Patsy Cline|Showcase|1961|C|Crazy
+Marty Robbins|Gunfighter Ballads and Trail Songs|1959|C|El Paso
+Bob Dylan|The Freewheelin' Bob Dylan|1963|C|Blowin' in the Wind
+The Beatles|Please Please Me|1963|R|Twist and Shout
+The Beatles|A Hard Day's Night|1964|R|A Hard Day's Night
+The Beach Boys|Surfin' U.S.A.|1963|P|Surfin' U.S.A.
+*The Kinks|Kinks|1964|R|You Really Got Me
+*Bob Dylan|The Times They Are a-Changin'|1964|C|The Times They Are a-Changin'
+*Nat King Cole|Love Is the Thing|1957|P|Stardust
+*Etta James|At Last!|1960|S|At Last
+*Fats Domino|This Is Fats Domino!|1956|R|Blue Monday
+*The Beatles|Help!|1965|R|Help!
+The Beatles|Rubber Soul|1965|R|Norwegian Wood (This Bird Has Flown)
+The Beatles|Revolver|1966|R|Eleanor Rigby
+The Beatles|Sgt. Pepper's Lonely Hearts Club Band|1967|R|With a Little Help from My Friends
+The Beatles|The Beatles (White Album)|1968|R|While My Guitar Gently Weeps
+The Beatles|Abbey Road|1969|R|Come Together
+*The Rolling Stones|Aftermath|1966|R|Paint It Black
+The Rolling Stones|Beggars Banquet|1968|R|Sympathy for the Devil
+The Rolling Stones|Let It Bleed|1969|R|Gimme Shelter
+The Jimi Hendrix Experience|Are You Experienced|1967|R|Purple Haze
+The Jimi Hendrix Experience|Electric Ladyland|1968|R|All Along the Watchtower
+The Doors|The Doors|1967|R|Light My Fire
+*Jefferson Airplane|Surrealistic Pillow|1967|R|Somebody to Love
+Cream|Disraeli Gears|1967|R|Sunshine of Your Love
+Led Zeppelin|Led Zeppelin|1969|R|Good Times Bad Times
+Led Zeppelin|Led Zeppelin II|1969|R|Whole Lotta Love
+*The Who|My Generation|1965|R|My Generation
+The Who|Tommy|1969|R|Pinball Wizard
+*Creedence Clearwater Revival|Bayou Country|1969|R|Proud Mary
+Creedence Clearwater Revival|Willy and the Poor Boys|1969|R|Fortunate Son
+*Big Brother & the Holding Company|Cheap Thrills|1968|R|Piece of My Heart
+*The Kinks|Something Else by the Kinks|1967|R|Waterloo Sunset
+*The Band|Music from Big Pink|1968|R|The Weight
+*Santana|Santana|1969|R|Evil Ways
+The Beach Boys|Pet Sounds|1966|P|Wouldn't It Be Nice
+The Mamas & the Papas|If You Can Believe Your Eyes and Ears|1966|P|California Dreamin'
+*The Monkees|More of the Monkees|1967|P|I'm a Believer
+Dusty Springfield|Dusty in Memphis|1969|P|Son of a Preacher Man
+Otis Redding|Otis Blue|1965|S|I've Been Loving You Too Long
+Aretha Franklin|I Never Loved a Man the Way I Love You|1967|S|Respect
+The Temptations|The Temptations Sing Smokey|1965|S|My Girl
+Marvin Gaye|In the Groove|1968|S|I Heard It Through the Grapevine
+Sly & the Family Stone|Stand!|1969|S|Everyday People
+Bob Dylan|Bringing It All Back Home|1965|C|Subterranean Homesick Blues
+Bob Dylan|Highway 61 Revisited|1965|C|Like a Rolling Stone
+Bob Dylan|Blonde on Blonde|1966|C|Just Like a Woman
+Simon & Garfunkel|Sounds of Silence|1966|C|The Sound of Silence
+Simon & Garfunkel|Bookends|1968|C|Mrs. Robinson
+*The Byrds|Mr. Tambourine Man|1965|C|Mr. Tambourine Man
+Crosby, Stills & Nash|Crosby, Stills & Nash|1969|C|Suite: Judy Blue Eyes
+Johnny Cash|At Folsom Prison|1968|C|Folsom Prison Blues
+*Glen Campbell|Wichita Lineman|1968|C|Wichita Lineman
+The Velvet Underground & Nico|The Velvet Underground & Nico|1967|A|Sunday Morning
+*Pink Floyd|The Piper at the Gates of Dawn|1967|A|See Emily Play
+John Coltrane|A Love Supreme|1965|J|Acknowledgement
+Nina Simone|I Put a Spell on You|1965|J|Feeling Good
+*Johnny Cash|At San Quentin|1969|C|A Boy Named Sue
+*Van Morrison|Astral Weeks|1968|C|Sweet Thing
+*Elvis Presley|From Elvis in Memphis|1969|R|In the Ghetto
+*Creedence Clearwater Revival|Green River|1969|R|Green River
+*The Zombies|Odessey and Oracle|1968|A|Time of the Season
+*Stevie Wonder|Uptight|1966|S|Uptight (Everything's Alright)
+Simon & Garfunkel|Bridge over Troubled Water|1970|C|Bridge over Troubled Water
+*The Beatles|Let It Be|1970|R|Let It Be
+Led Zeppelin|Led Zeppelin IV|1971|R|Stairway to Heaven
+Led Zeppelin|Physical Graffiti|1975|R|Kashmir
+Black Sabbath|Paranoid|1970|R|Paranoid
+Deep Purple|Machine Head|1972|R|Smoke on the Water
+The Rolling Stones|Sticky Fingers|1971|R|Brown Sugar
+The Rolling Stones|Exile on Main St.|1972|R|Tumbling Dice
+The Who|Who's Next|1971|R|Baba O'Riley
+Pink Floyd|The Dark Side of the Moon|1973|R|Money
+Pink Floyd|Wish You Were Here|1975|R|Wish You Were Here
+Pink Floyd|The Wall|1979|R|Another Brick in the Wall, Pt. 2
+David Bowie|Hunky Dory|1971|R|Changes
+David Bowie|The Rise and Fall of Ziggy Stardust and the Spiders from Mars|1972|R|Starman
+Derek and the Dominos|Layla and Other Assorted Love Songs|1970|R|Layla
+George Harrison|All Things Must Pass|1970|R|My Sweet Lord
+John Lennon|Imagine|1971|R|Imagine
+Paul McCartney & Wings|Band on the Run|1973|R|Band on the Run
+Eagles|Hotel California|1976|R|Hotel California
+Bruce Springsteen|Born to Run|1975|R|Born to Run
+Queen|A Night at the Opera|1975|R|Bohemian Rhapsody
+Queen|News of the World|1977|R|We Will Rock You
+Fleetwood Mac|Fleetwood Mac|1975|R|Rhiannon
+Fleetwood Mac|Rumours|1977|R|Go Your Own Way
+Steely Dan|Aja|1977|R|Peg
+*Lynyrd Skynyrd|(Pronounced 'Lĕh-'nérd 'Skin-'nérd)|1973|R|Free Bird
+Lynyrd Skynyrd|Second Helping|1974|R|Sweet Home Alabama
+Boston|Boston|1976|R|More Than a Feeling
+Aerosmith|Toys in the Attic|1975|R|Walk This Way
+AC/DC|Highway to Hell|1979|R|Highway to Hell
+*Van Halen|Van Halen|1978|R|Runnin' with the Devil
+*Supertramp|Breakfast in America|1979|R|The Logical Song
+*The Doobie Brothers|Minute by Minute|1978|R|What a Fool Believes
+*Meat Loaf|Bat Out of Hell|1977|R|Paradise by the Dashboard Light
+Electric Light Orchestra|Out of the Blue|1977|R|Mr. Blue Sky
+Tom Petty and the Heartbreakers|Damn the Torpedoes|1979|R|Refugee
+Elton John|Honky Château|1972|P|Rocket Man
+Elton John|Goodbye Yellow Brick Road|1973|P|Goodbye Yellow Brick Road
+Billy Joel|Piano Man|1973|P|Piano Man
+Billy Joel|The Stranger|1977|P|Movin' Out (Anthony's Song)
+Carpenters|Close to You|1970|P|(They Long to Be) Close to You
+ABBA|Arrival|1976|P|Dancing Queen
+Michael Jackson|Off the Wall|1979|P|Don't Stop 'Til You Get Enough
+Marvin Gaye|What's Going On|1971|S|What's Going On
+Marvin Gaye|Let's Get It On|1973|S|Let's Get It On
+Stevie Wonder|Talking Book|1972|S|Superstition
+Stevie Wonder|Innervisions|1973|S|Higher Ground
+Stevie Wonder|Songs in the Key of Life|1976|S|Sir Duke
+Al Green|Let's Stay Together|1972|S|Let's Stay Together
+Curtis Mayfield|Super Fly|1972|S|Superfly
+Bill Withers|Still Bill|1972|S|Lean on Me
+*Isaac Hayes|Shaft|1971|S|Theme from Shaft
+Earth, Wind & Fire|That's the Way of the World|1975|S|Shining Star
+Parliament|Mothership Connection|1975|S|Give Up the Funk (Tear the Roof off the Sucker)
+Bob Marley & the Wailers|Catch a Fire|1973|S|Stir It Up
+Bob Marley & the Wailers|Exodus|1977|S|Jamming
+Carole King|Tapestry|1971|C|It's Too Late
+Joni Mitchell|Blue|1971|C|A Case of You
+James Taylor|Sweet Baby James|1970|C|Fire and Rain
+Neil Young|Harvest|1972|C|Heart of Gold
+Crosby, Stills, Nash & Young|Déjà Vu|1970|C|Teach Your Children
+Cat Stevens|Tea for the Tillerman|1970|C|Wild World
+John Denver|Poems, Prayers & Promises|1971|C|Take Me Home, Country Roads
+Willie Nelson|Red Headed Stranger|1975|C|Blue Eyes Crying in the Rain
+Dolly Parton|Jolene|1974|C|Jolene
+*Linda Ronstadt|Heart Like a Wheel|1974|C|You're No Good
+*Kenny Rogers|The Gambler|1978|C|The Gambler
+Ramones|Ramones|1976|A|Blitzkrieg Bop
+Sex Pistols|Never Mind the Bollocks, Here's the Sex Pistols|1977|A|Anarchy in the U.K.
+The Clash|London Calling|1979|A|London Calling
+Talking Heads|Talking Heads: 77|1977|A|Psycho Killer
+Blondie|Parallel Lines|1978|A|Heart of Glass
+The Police|Outlandos d'Amour|1978|A|Roxanne
+Elvis Costello|My Aim Is True|1977|A|Alison
+The Cars|The Cars|1978|A|Just What I Needed
+Herbie Hancock|Head Hunters|1973|J|Chameleon
+Donna Summer|Bad Girls|1979|E|Hot Stuff
+Chic|C'est Chic|1978|E|Le Freak
+*Bee Gees|Children of the World|1976|E|You Should Be Dancing
+Gloria Gaynor|Love Tracks|1978|E|I Will Survive
+*Village People|Cruisin'|1978|E|Y.M.C.A.
+Kraftwerk|Trans-Europe Express|1977|E|Trans-Europe Express
+*Led Zeppelin|Houses of the Holy|1973|R|Over the Hills and Far Away
+*Heart|Dreamboat Annie|1976|R|Crazy on You
+*Kiss|Destroyer|1976|R|Detroit Rock City
+*The Allman Brothers Band|Eat a Peach|1972|R|Melissa
+*Patti Smith|Horses|1975|A|Gloria
+*Television|Marquee Moon|1977|A|Marquee Moon
+*Miles Davis|Bitches Brew|1970|J|Spanish Key
+*Jackson Browne|Running on Empty|1977|R|Running on Empty
+*Kraftwerk|Autobahn|1974|E|Autobahn
+*Waylon Jennings|Dreaming My Dreams|1975|C|Are You Sure Hank Done It This Way
+Michael Jackson|Thriller|1982|P|Billie Jean
+Michael Jackson|Bad|1987|P|Smooth Criminal
+Madonna|Like a Virgin|1984|P|Material Girl
+Madonna|Like a Prayer|1989|P|Like a Prayer
+Whitney Houston|Whitney Houston|1985|P|How Will I Know
+Cyndi Lauper|She's So Unusual|1983|P|Girls Just Want to Have Fun
+Duran Duran|Rio|1982|P|Hungry Like the Wolf
+Tears for Fears|Songs from the Big Chair|1985|P|Everybody Wants to Rule the World
+Phil Collins|Face Value|1981|P|In the Air Tonight
+George Michael|Faith|1987|P|Faith
+Wham!|Make It Big|1984|P|Wake Me Up Before You Go-Go
+a-ha|Hunting High and Low|1985|P|Take On Me
+Prince and the Revolution|Purple Rain|1984|S|When Doves Cry
+Prince|1999|1982|S|Little Red Corvette
+Lionel Richie|Can't Slow Down|1983|S|All Night Long (All Night)
+Janet Jackson|Control|1986|S|Nasty
+Janet Jackson|Janet Jackson's Rhythm Nation 1814|1989|S|Rhythm Nation
+Sade|Diamond Life|1984|S|Smooth Operator
+Bruce Springsteen|Born in the U.S.A.|1984|R|Dancing in the Dark
+U2|War|1983|R|Sunday Bloody Sunday
+U2|The Joshua Tree|1987|R|With or Without You
+Guns N' Roses|Appetite for Destruction|1987|R|Sweet Child o' Mine
+Bon Jovi|Slippery When Wet|1986|R|Livin' on a Prayer
+Def Leppard|Hysteria|1987|R|Pour Some Sugar on Me
+AC/DC|Back in Black|1980|R|Back in Black
+Metallica|Master of Puppets|1986|R|Master of Puppets
+Van Halen|1984|1984|R|Jump
+Journey|Escape|1981|R|Don't Stop Believin'
+Queen|The Game|1980|R|Another One Bites the Dust
+Rush|Moving Pictures|1981|R|Tom Sawyer
+Iron Maiden|The Number of the Beast|1982|R|Run to the Hills
+Peter Gabriel|So|1986|R|Sledgehammer
+Dire Straits|Brothers in Arms|1985|R|Money for Nothing
+Toto|Toto IV|1982|R|Africa
+Tom Petty|Full Moon Fever|1989|R|Free Fallin'
+John Mellencamp|American Fool|1982|R|Jack & Diane
+Pat Benatar|Crimes of Passion|1980|R|Hit Me with Your Best Shot
+Joan Jett & the Blackhearts|I Love Rock 'n' Roll|1981|R|I Love Rock 'n' Roll
+INXS|Kick|1987|R|Need You Tonight
+Talking Heads|Remain in Light|1980|A|Once in a Lifetime
+The Police|Synchronicity|1983|A|Every Breath You Take
+The Cure|Disintegration|1989|A|Lovesong
+The Smiths|The Queen Is Dead|1986|A|There Is a Light That Never Goes Out
+R.E.M.|Document|1987|A|The One I Love
+Pixies|Doolittle|1989|A|Here Comes Your Man
+The Go-Go's|Beauty and the Beat|1981|A|We Got the Beat
+New Order|Power, Corruption & Lies|1983|E|Age of Consent
+Depeche Mode|Music for the Masses|1987|E|Never Let Me Down Again
+Eurythmics|Sweet Dreams (Are Made of This)|1983|E|Sweet Dreams (Are Made of This)
+Run-DMC|Raising Hell|1986|H|It's Tricky
+Beastie Boys|Licensed to Ill|1986|H|(You Gotta) Fight for Your Right (To Party!)
+Public Enemy|It Takes a Nation of Millions to Hold Us Back|1988|H|Don't Believe the Hype
+N.W.A|Straight Outta Compton|1988|H|Straight Outta Compton
+De La Soul|3 Feet High and Rising|1989|H|Me Myself and I
+Paul Simon|Graceland|1986|C|You Can Call Me Al
+Tracy Chapman|Tracy Chapman|1988|C|Fast Car
+Randy Travis|Storms of Life|1986|C|On the Other Hand
+Willie Nelson|Always on My Mind|1982|C|Always on My Mind
+*Fleetwood Mac|Tango in the Night|1987|R|Everywhere
+*Billy Joel|An Innocent Man|1983|P|Uptown Girl
+*Mötley Crüe|Dr. Feelgood|1989|R|Dr. Feelgood
+*Hall & Oates|Private Eyes|1981|P|Private Eyes
+*Huey Lewis and the News|Sports|1983|R|The Heart of Rock & Roll
+*Madonna|True Blue|1986|P|Papa Don't Preach
+*Prince|Sign o' the Times|1987|S|Sign o' the Times
+*R.E.M.|Murmur|1983|A|Radio Free Europe
+*George Strait|Ocean Front Property|1987|C|All My Ex's Live in Texas
+*Beastie Boys|Paul's Boutique|1989|H|Shake Your Rump
+Nirvana|Nevermind|1991|A|Smells Like Teen Spirit
+Pearl Jam|Ten|1991|A|Alive
+Soundgarden|Superunknown|1994|A|Black Hole Sun
+R.E.M.|Out of Time|1991|A|Losing My Religion
+R.E.M.|Automatic for the People|1992|A|Everybody Hurts
+Radiohead|The Bends|1995|A|Fake Plastic Trees
+Radiohead|OK Computer|1997|A|Karma Police
+Oasis|(What's the Story) Morning Glory?|1995|A|Wonderwall
+Weezer|Weezer|1994|A|Buddy Holly
+Green Day|Dookie|1994|A|Basket Case
+The Smashing Pumpkins|Siamese Dream|1993|A|Today
+Beck|Odelay|1996|A|Where It's At
+Jeff Buckley|Grace|1994|A|Hallelujah
+No Doubt|Tragic Kingdom|1995|A|Don't Speak
+The Cranberries|No Need to Argue|1994|A|Zombie
+Sublime|Sublime|1996|A|Santeria
+Rage Against the Machine|Rage Against the Machine|1992|A|Killing in the Name
+Foo Fighters|The Colour and the Shape|1997|A|Everlong
+Red Hot Chili Peppers|Blood Sugar Sex Magik|1991|R|Under the Bridge
+Red Hot Chili Peppers|Californication|1999|R|Californication
+U2|Achtung Baby|1991|R|One
+Metallica|Metallica|1991|R|Enter Sandman
+Alanis Morissette|Jagged Little Pill|1995|R|Ironic
+Third Eye Blind|Third Eye Blind|1997|R|Semi-Charmed Life
+Hootie & the Blowfish|Cracked Rear View|1994|R|Hold My Hand
+Counting Crows|August and Everything After|1993|R|Mr. Jones
+Sheryl Crow|Tuesday Night Music Club|1993|R|All I Wanna Do
+Goo Goo Dolls|Dizzy Up the Girl|1998|R|Iris
+Santana|Supernatural|1999|R|Smooth
+Dr. Dre|The Chronic|1992|H|Nuthin' but a "G" Thang
+Snoop Doggy Dogg|Doggystyle|1993|H|Gin and Juice
+The Notorious B.I.G.|Ready to Die|1994|H|Juicy
+Nas|Illmatic|1994|H|N.Y. State of Mind
+2Pac|All Eyez on Me|1996|H|California Love
+Wu-Tang Clan|Enter the Wu-Tang (36 Chambers)|1993|H|C.R.E.A.M.
+A Tribe Called Quest|The Low End Theory|1991|H|Scenario
+OutKast|Aquemini|1998|H|Rosa Parks
+Fugees|The Score|1996|H|Killing Me Softly with His Song
+Eminem|The Slim Shady LP|1999|H|My Name Is
+Lauryn Hill|The Miseducation of Lauryn Hill|1998|S|Doo Wop (That Thing)
+TLC|CrazySexyCool|1994|S|Waterfalls
+Boyz II Men|II|1994|S|I'll Make Love to You
+Mariah Carey|Music Box|1993|P|Hero
+Celine Dion|Let's Talk About Love|1997|P|My Heart Will Go On
+Spice Girls|Spice|1996|P|Wannabe
+Backstreet Boys|Millennium|1999|P|I Want It That Way
+Britney Spears|...Baby One More Time|1999|P|...Baby One More Time
+Garth Brooks|No Fences|1990|C|Friends in Low Places
+Shania Twain|Come On Over|1997|C|Man! I Feel Like a Woman!
+Dixie Chicks|Wide Open Spaces|1998|C|Wide Open Spaces
+Depeche Mode|Violator|1990|E|Enjoy the Silence
+Daft Punk|Homework|1997|E|Around the World
+The Prodigy|The Fat of the Land|1997|E|Firestarter
+Massive Attack|Mezzanine|1998|E|Teardrop
+Moby|Play|1999|E|Porcelain
+*Alice in Chains|Dirt|1992|A|Rooster
+*Nirvana|In Utero|1993|A|Heart-Shaped Box
+*Blur|Parklife|1994|A|Girls & Boys
+*Erykah Badu|Baduizm|1997|S|On & On
+*Madonna|Ray of Light|1998|P|Ray of Light
+*Jay-Z|Reasonable Doubt|1996|H|Dead Presidents II
+*Portishead|Dummy|1994|E|Glory Box
+*Alan Jackson|Don't Rock the Jukebox|1991|C|Chattahoochee
+*Fiona Apple|Tidal|1996|A|Criminal
+*Lenny Kravitz|Are You Gonna Go My Way|1993|R|Are You Gonna Go My Way
+Eminem|The Marshall Mathers LP|2000|H|Stan
+OutKast|Speakerboxxx/The Love Below|2003|H|Hey Ya!
+Kanye West|The College Dropout|2004|H|Jesus Walks
+Kanye West|Late Registration|2005|H|Gold Digger
+Jay-Z|The Blueprint|2001|H|Izzo (H.O.V.A.)
+50 Cent|Get Rich or Die Tryin'|2003|H|In da Club
+Missy Elliott|Under Construction|2002|H|Work It
+Beyoncé|Dangerously in Love|2003|S|Crazy in Love
+Alicia Keys|Songs in A Minor|2001|S|Fallin'
+Usher|Confessions|2004|S|Yeah!
+Amy Winehouse|Back to Black|2006|S|Rehab
+Norah Jones|Come Away with Me|2002|J|Don't Know Why
+Coldplay|Parachutes|2000|A|Yellow
+Coldplay|A Rush of Blood to the Head|2002|A|Clocks
+The Strokes|Is This It|2001|A|Last Nite
+The White Stripes|Elephant|2003|A|Seven Nation Army
+The Killers|Hot Fuss|2004|A|Mr. Brightside
+Arcade Fire|Funeral|2004|A|Wake Up
+Gorillaz|Demon Days|2005|A|Feel Good Inc.
+Fall Out Boy|From Under the Cork Tree|2005|A|Sugar, We're Goin Down
+My Chemical Romance|The Black Parade|2006|A|Welcome to the Black Parade
+Green Day|American Idiot|2004|R|Boulevard of Broken Dreams
+Linkin Park|Hybrid Theory|2000|R|In the End
+Kelly Clarkson|Breakaway|2004|P|Since U Been Gone
+Justin Timberlake|FutureSex/LoveSounds|2006|P|SexyBack
+Rihanna|Good Girl Gone Bad|2007|P|Umbrella
+Daft Punk|Discovery|2001|E|One More Time
+Johnny Cash|American IV: The Man Comes Around|2002|C|Hurt
+Carrie Underwood|Some Hearts|2005|C|Before He Cheats
+Jack Johnson|In Between Dreams|2005|C|Banana Pancakes
+MGMT|Oracular Spectacular|2007|A|Kids
+*Radiohead|Kid A|2000|A|Everything in Its Right Place
+*OutKast|Stankonia|2000|H|Ms. Jackson
+*The Postal Service|Give Up|2003|E|Such Great Heights
+*The Black Eyed Peas|Elephunk|2003|H|Where Is the Love?
+*Shakira|Laundry Service|2001|P|Whenever, Wherever
+*John Mayer|Continuum|2006|R|Gravity
+*Jay-Z|The Black Album|2003|H|99 Problems
+*D'Angelo|Voodoo|2000|S|Untitled (How Does It Feel)
+Lady Gaga|The Fame|2008|P|Just Dance
+Adele|21|2011|P|Rolling in the Deep
+Katy Perry|Teenage Dream|2010|P|Teenage Dream
+Bruno Mars|Doo-Wops & Hooligans|2010|P|Just the Way You Are
+Lorde|Pure Heroine|2013|P|Royals
+Taylor Swift|1989|2014|P|Shake It Off
+Ed Sheeran|x|2014|P|Thinking Out Loud
+Pharrell Williams|G I R L|2014|P|Happy
+Mark Ronson|Uptown Special|2015|P|Uptown Funk
+Taylor Swift|Fearless|2008|C|Love Story
+Lil Wayne|Tha Carter III|2008|H|Lollipop
+Kanye West|My Beautiful Dark Twisted Fantasy|2010|H|Power
+Kendrick Lamar|good kid, m.A.A.d city|2012|H|Swimming Pools (Drank)
+Kendrick Lamar|To Pimp a Butterfly|2015|H|Alright
+Beyoncé|Lemonade|2016|S|Formation
+Frank Ocean|Channel Orange|2012|S|Thinkin Bout You
+Kings of Leon|Only by the Night|2008|R|Use Somebody
+The Black Keys|El Camino|2011|R|Lonely Boy
+Arctic Monkeys|AM|2013|A|Do I Wanna Know?
+Vampire Weekend|Vampire Weekend|2008|A|A-Punk
+Florence + the Machine|Lungs|2009|A|Dog Days Are Over
+Foster the People|Torches|2011|A|Pumped Up Kicks
+Gotye|Making Mirrors|2011|A|Somebody That I Used to Know
+Tame Impala|Currents|2015|A|The Less I Know the Better
+Fleet Foxes|Fleet Foxes|2008|C|White Winter Hymnal
+Bon Iver|For Emma, Forever Ago|2008|C|Skinny Love
+Mumford & Sons|Sigh No More|2009|C|Little Lion Man
+The Lumineers|The Lumineers|2012|C|Ho Hey
+Chris Stapleton|Traveller|2015|C|Tennessee Whiskey
+Daft Punk|Random Access Memories|2013|E|Get Lucky
+*Adele|25|2015|P|Hello
+*Drake|Take Care|2011|H|Take Care
+*Macklemore & Ryan Lewis|The Heist|2012|H|Thrift Shop
+*Kanye West|808s & Heartbreak|2008|H|Love Lockdown
+*Hozier|Hozier|2014|A|Take Me to Church
+*Rihanna|Loud|2010|P|Only Girl (In the World)`;
+
+const albums = RAW.split('\n').map((line, i) => {
+  const alt = line.startsWith('*');
+  const [artist, title, year, g, song] = line.replace(/^\*/, '').split('|');
+  return { id: i, key: `${artist} — ${title}`, artist, title, year: +year, g, song, alt };
+});
+const gIndex = Object.fromEntries(G.map((x, i) => [x[0], i]));
+const BINS = []; for (let y = 1950; y <= 2015; y += 5) BINS.push([y, Math.min(y + 4, 2016)]);
+const ERAS = [
+  { name: '1950–1964', from: 1950, to: 1964, lo: 20, hi: 30 },
+  { name: '1965–1979', from: 1965, to: 1979, lo: 95, hi: 115 },
+  { name: '1980–1989', from: 1980, to: 1989, lo: 55, hi: 65 },
+  { name: '1990–2000', from: 1990, to: 2000, lo: 55, hi: 65 },
+  { name: '2001–2007', from: 2001, to: 2007, lo: 22, hi: 30 },
+  { name: '2008–2016', from: 2008, to: 2016, lo: 22, hi: 30 },
+  { name: 'Pop 2008–16', test: a => a.g === 'P' && a.year >= 2008, lo: 0, hi: 12 },
+  { name: 'Rap 2010–16', test: a => a.g === 'H' && a.year >= 2010, lo: 0, hi: 8 },
+];
+const STORE = 'album-pool-picker-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let flips = new Set(); // keys whose state differs from the default
+let genreFilter = null;
+
+function start(saved) {
+  let keys = saved && Array.isArray(saved.flips) ? saved.flips : null;
+  if (!keys) { try { keys = JSON.parse(localStorage.getItem(STORE) || '[]'); } catch { keys = []; } }
+  flips = new Set(keys.filter(k => albums.some(a => a.key === k)));
+  window.claude?.hot?.snapshot(() => ({ flips: [...flips] }));
+  render();
+}
+const isIn = a => a.alt ? flips.has(a.key) : !flips.has(a.key);
+function save() { try { localStorage.setItem(STORE, JSON.stringify([...flips])); } catch {} }
+
+function render() { renderStats(); renderChart(); renderEras(); renderLegend(); renderList(); }
+
+function renderStats() {
+  const sel = albums.filter(isIn);
+  const core = sel.filter(a => a.year >= 1965 && a.year <= 2000).length;
+  const pct = sel.length ? Math.round(core / sel.length * 100) : 0;
+  const artists = new Set(sel.map(a => a.artist)).size;
+  $('stats').innerHTML = [
+    [sel.length, 'albums selected', 'target 300'],
+    [pct + '%', 'from 1965–2000', 'your favourite era'],
+    [artists, 'different artists', 'max ' + Math.max(0, ...Object.values(sel.reduce((m, a) => (m[a.artist] = (m[a.artist] || 0) + 1, m), {}))) + ' by one artist'],
+    [albums.length - sel.length, 'on the bench', 'alternates and removed'],
+  ].map(([b, s, m]) => `<div class="stat"><b>${b}</b><span>${s}</span><small>${m}</small></div>`).join('');
+}
+
+function binCounts() {
+  return BINS.map(([a, b]) => {
+    const c = G.map(() => 0);
+    albums.forEach(x => { if (isIn(x) && x.year >= a && x.year <= b) c[gIndex[x.g]]++; });
+    return c;
+  });
+}
+function renderChart() {
+  const counts = binCounts();
+  const max = Math.max(10, ...counts.map(c => c.reduce((s, n) => s + n, 0)));
+  $('bars').innerHTML = counts.map((c, i) => {
+    const segs = c.map((n, gi) => n ? `<div class="seg" style="height:${n / max * 100}%;background:var(${G[gi][2]})"></div>` : '').join('');
+    return `<div class="col" tabindex="0" data-i="${i}" aria-label="${BINS[i][0]}–${BINS[i][1]}: ${c.reduce((s, n) => s + n, 0)} albums">${segs}</div>`;
+  }).join('');
+  $('ticks').innerHTML = BINS.map(([a]) => `<span>${a}</span>`).join('');
+}
+function showTip(col) {
+  const i = +col.dataset.i, c = binCounts()[i], tip = $('tip');
+  const total = c.reduce((s, n) => s + n, 0);
+  tip.innerHTML = `<b>${BINS[i][0]}–${BINS[i][1]} · ${total} albums</b>` +
+    G.map((g, gi) => c[gi] ? `<div><span style="display:flex;gap:6px;align-items:center"><i class="dot" style="background:var(${g[2]})"></i>${esc(g[1])}</span><span>${c[gi]}</span></div>` : '').join('');
+  tip.style.display = 'block';
+  const box = $('chart').getBoundingClientRect(), r = col.getBoundingClientRect();
+  let left = r.left - box.left + r.width / 2 - tip.offsetWidth / 2;
+  left = Math.max(0, Math.min(left, box.width - tip.offsetWidth));
+  tip.style.left = left + 'px'; tip.style.top = '8px';
+}
+
+function renderEras() {
+  const sel = albums.filter(isIn);
+  $('eras').innerHTML = ERAS.map(e => {
+    const n = sel.filter(e.test || (a => a.year >= e.from && a.year <= e.to)).length;
+    const scale = Math.max(e.hi * 1.4, n, 1);
+    const off = n < e.lo || n > e.hi;
+    return `<div class="era"><span>${e.name}</span><div class="track">
+      <div class="target" style="left:${e.lo / scale * 100}%;width:${(e.hi - e.lo) / scale * 100}%"></div>
+      <div class="fill" style="width:${n / scale * 100}%"></div></div>
+      <em class="${off ? 'off' : ''}">${n} <small>/ ${e.lo === 0 ? '≤' + e.hi : e.lo + '–' + e.hi}</small></em></div>`;
+  }).join('');
+}
+
+function renderLegend() {
+  $('legend').innerHTML = G.map(([k, name, v]) =>
+    `<button class="chip" data-g="${k}" aria-pressed="${genreFilter === k}"><i class="dot" style="background:var(${v})"></i>${esc(name)}</button>`).join('');
+}
+
+function renderList() {
+  const q = $('q').value.trim().toLowerCase(), show = $('show').value;
+  const keep = a => (!genreFilter || a.g === genreFilter)
+    && (!q || `${a.artist} ${a.title} ${a.song}`.toLowerCase().includes(q))
+    && (show === 'all' || (show === 'in' && isIn(a)) || (show === 'out' && !isIn(a)) || (show === 'changed' && flips.has(a.key)));
+  const decades = [];
+  for (let d = 1950; d <= 2010; d += 10) decades.push(d);
+  $('decades').innerHTML = decades.map(d => {
+    const rows = albums.filter(a => a.year >= d && a.year < d + 10 && keep(a))
+      .sort((x, y) => (x.alt - y.alt) || (x.year - y.year) || x.artist.localeCompare(y.artist));
+    if (!rows.length) return '';
+    const n = albums.filter(a => a.year >= d && a.year < d + 10 && isIn(a)).length;
+    return `<div class="decade"><h3>${d}s <span>${n} selected</span></h3><div class="list">${rows.map(a => `
+      <button class="al" data-k="${esc(a.key)}" aria-pressed="${isIn(a)}">
+        <span class="box">${isIn(a) ? '✓' : ''}</span>
+        <span><strong>${esc(a.title)}</strong><small>${esc(a.artist)} · “${esc(a.song)}”</small></span>
+        <span class="yr">${a.year}<span style="display:flex;gap:4px;align-items:center"><i class="dot" style="background:var(${G[gIndex[a.g]][2]})"></i>${a.alt ? '<span class="tag">alt</span>' : ''}</span></span>
+      </button>`).join('')}</div></div>`;
+  }).join('') || '<p class="note">No albums match.</p>';
+}
+
+$('decades').addEventListener('click', e => {
+  const b = e.target.closest('.al'); if (!b) return;
+  const k = b.dataset.k;
+  flips.has(k) ? flips.delete(k) : flips.add(k);
+  save(); render();
+});
+$('legend').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  genreFilter = genreFilter === b.dataset.g ? null : b.dataset.g;
+  renderLegend(); renderList();
+});
+$('q').addEventListener('input', renderList);
+$('show').addEventListener('change', renderList);
+$('bars').addEventListener('pointerover', e => { const c = e.target.closest('.col'); if (c) showTip(c); });
+$('bars').addEventListener('pointerleave', () => { $('tip').style.display = 'none'; });
+$('bars').addEventListener('focusin', e => { const c = e.target.closest('.col'); if (c) showTip(c); });
+$('bars').addEventListener('focusout', () => { $('tip').style.display = 'none'; });
+$('reset').addEventListener('click', () => { flips = new Set(); save(); render(); $('out').style.display = 'none'; });
+$('copy').addEventListener('click', async () => {
+  const removed = albums.filter(a => !a.alt && flips.has(a.key)).map(a => `- ${a.key} (${a.year})`);
+  const added = albums.filter(a => a.alt && flips.has(a.key)).map(a => `+ ${a.key} (${a.year})`);
+  const txt = (removed.length || added.length)
+    ? `Pool picker changes (${albums.filter(isIn).length} selected)\nRemoved:\n${removed.join('\n') || '(none)'}\nAdded:\n${added.join('\n') || '(none)'}`
+    : 'Pool picker: no changes from the default list.';
+  const out = $('out'); out.value = txt; out.style.display = 'block';
+  try { await navigator.clipboard.writeText(txt); $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy my changes', 1500); }
+  catch { out.select(); }
+});
+
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

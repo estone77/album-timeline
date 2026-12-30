@@ -6,10 +6,11 @@
 ## Where we left off
 
 Session 3 (2026-12-29): goals revised (see Goals, Roadmap, decision log). Single player is
-phase 1; the 10-slot timeline moves to phase 2 (multiplayer). Release dates switch to the US
-release, which needs a new US date source before the strict date rule can be finished (see
-Next steps 2). **`npm test` shows 3 failing tests on purpose** (TDD "red" step); they will be
-rewritten for the US rule.
+phase 1; the 10-slot timeline moves to phase 2 (multiplayer). Release dates stay "earliest
+worldwide" (a switch to US dates was considered and reverted the same day). The album pool
+becomes a 300-album static catalog; candidates are being chosen in the pool picker
+(`docs/pool-picker.html`). **`npm test` shows 3 failing tests on purpose** (TDD "red" step):
+they pass once the `TODO(human)` in `checkReleasedAgainstSources` is filled in.
 
 Notes for picking up:
 - The first `git push` needs a GitHub sign-in through Git Credential Manager, which can't
@@ -20,7 +21,7 @@ Notes for picking up:
 
 ### Phase 1: single player (endless mode)
 
-- Place albums in order of US release on a timeline that keeps growing. The player starts
+- Place albums in order of original release (earliest worldwide) on a timeline that keeps growing. The player starts
   with one album placed. Each turn shows a new album (artwork + a 20 s or longer clip of a
   well-known song) to place.
 - A wrong placement is a strike. The run continues until **3 strikes**. Score = albums
@@ -31,6 +32,9 @@ Notes for picking up:
   song earns a **platinum border**. The two are independent: naming the song does not credit
   the artist. Neither answer is revealed while the other is being guessed. Answer fields
   autocomplete from a dropdown as the player types.
+- **Album pool:** a static catalog of ~300 curated albums (`albums.json`), released
+  1950–2016, weighted toward 1965–2000, with only a small share of 2008–2016 pop and 2010–2016
+  rap. Each game shuffles the catalog and draws at random; genre and decade filters come later.
 - Deployed as a static site on a free hosting tier, so friends can play from a link in
   iPhone Safari. Mobile-first; iPhone / iOS Safari is the main target.
 
@@ -50,16 +54,17 @@ Notes for picking up:
 ## Next steps
 
 1. ~~Finish the spike on the iPhone.~~ Done 2026-12-09: all 5 tests pass.
-2. **Switch dates to the US release.** iTunes dates are label-supplied and not reliably US
-   (OK Computer: iTunes 1997-05-21 is the Japan date; the US release was 1997-07). Plan: add a
-   MusicBrainz US release-event date to `dateSources`, re-check all 10 albums, then rewrite
-   the strict-rule tests and finish the `TODO(human)` in `checkReleasedAgainstSources`.
-3. Decide the bonus-guess open questions (6–9 below).
+2. Implement the strict date rule in `checkReleasedAgainstSources` (`src/data/validate.ts`,
+   marked `TODO(human)`): two `if` checks that push a message when `released !== earliest`, and
+   when `sourcesDisagree` with a blank `note`. Done when all 17 tests in `npm test` pass.
+3. **Choose the 300-album pool** in the pool picker (`docs/pool-picker.html`; private artifact copy:
+   https://claude.ai/artifact/7DrpAE1SihLKY84Czz3k9V). Owner refines the candidate list, then we freeze it as a seed list.
 4. Turn the probe into a curation script: given artist + album + song, draft an `albums.json`
-   entry (IDs, preview, artwork, source dates) for human review.
-5. Grow `albums.json` to 100+. Endless mode has no cap on albums per run, so a small pool
-   runs dry within one game.
-6. Plan the game state model (types + reducer in `src/game/`), then build the single-player UI.
+   entry (IDs, preview, artwork, source dates). Auto-accept when iTunes and MusicBrainz agree on
+   the month; flag only conflicts and missing previews for owner review.
+5. Run the script over the seed list to grow `albums.json` to ~300.
+6. Decide the bonus-guess open questions (6–9 below).
+7. Plan the game state model (types + reducer in `src/game/`), then build the single-player UI.
 
 ## Open questions
 
@@ -69,7 +74,7 @@ Notes for picking up:
    cache). A game is entertainment, so this is a gray area. Decide before deploying: add the
    badge/link and attribution to the game UI and share the link only with friends (unlisted),
    or find licensed audio.
-2. ~~Which country's release counts?~~ Decided 2026-12-29: US release.
+2. ~~Which country's release counts?~~ Decided 2026-12-29: earliest worldwide (US considered and reverted).
 3. ~~Same-month ties.~~ Decided 2026-12-29: either order is correct.
 4. **License.** The repo is public with no license (all rights reserved). Add MIT if you want
    others to be able to reuse the code.
@@ -167,4 +172,8 @@ promotional-use terms (open question 1), not the technology.
 | 2026-12-29 | High scores stored locally (per device, `localStorage`) | No backend needed in phase 1 |
 | 2026-12-29 | Same-month releases: either order is correct | Dates are stored at month precision, so the game can't know which came first |
 | 2026-12-29 | `released` = US release month (replaces "earliest worldwide") | Owner's call. Requires a US-specific date source (next steps 2) |
+| 2026-12-29 | Reverted: `released` stays the earliest worldwide month | Simplest method: one MusicBrainz field, one request per album; the data and tests already use it. US dates needed per-edition country filtering |
+| 2026-12-29 | Album pool = static curated catalog; each game shuffles it and draws at random | No API returns "well-known albums"; live fetches would bring unchecked reissue dates and hit rate limits. A bundled JSON file loads instantly and costs nothing to host |
+| 2026-12-29 | Pool target ~300 albums, 1950–2016, weighted to 1965–2000; pop 2008–16 and rap 2010–16 kept small | Owner's taste; avoids "greatest albums" lists that over-weight recent pop and rap |
+| 2026-12-29 | No per-album owner review: auto-accept when sources agree on the month, review only flagged conflicts | Owner doesn't want to review 300 entries; the spike showed ~90% of months agree |
 | 2026-12-29 | Bonus guesses: artist (gold border) and song (platinum border), guessed independently, autocomplete dropdown | Owner's feature request; details in open questions 6–9 |
