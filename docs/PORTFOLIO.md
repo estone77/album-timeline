@@ -2,7 +2,8 @@
 
 A running record for presenting this project. Everything here was actually built or decided;
 dates are in the milestone log. Status as of 2026-12-30: setup, data-source validation, date-validation rule, 545-album pool
-selection, and curation script done (piloted on 30 albums); full curation run and gameplay next.
+selection, and curation run done (385 of 536 albums auto-accepted, 151 queued for review);
+review, merge, and gameplay next.
 
 ## Summary
 
@@ -122,11 +123,24 @@ move them behind a server without a rewrite.
 - *Result:* page restored; later edits verified before release. Longer-term fix: the final
   data moved into its own file, away from page code.
 
+**Automating curation without trusting either source**
+- *Situation:* 536 albums needed IDs, previews, artwork, and an original release month, and
+  the owner didn't want to review each one. Both APIs had known errors (reissue dates,
+  promos, year-only data).
+- *Task:* auto-accept only entries that are provably right, and queue the rest with reasons.
+- *Action:* built a cached, resumable ETL script; auto-accept requires the shared validator to
+  pass, exact artist/album/song matches, and a year sanity check. A 30-album pilot exposed
+  six bugs before the full run (a query-escaping bug, promo dates, a Unicode normalization bug,
+  cached empty answers, among others); each fix got a unit test.
+- *Result:* 385 of 536 (72%) accepted automatically, 0 duplicates; 151 flagged with reasons
+  and candidates. Every remaining flag needs human judgment, not a code fix.
+
 ## Skills and concepts demonstrated
 
 - REST API integration (iTunes Search/Lookup, MusicBrainz), including rate limiting with
   throttling and retry backoff
 - Data quality: cross-source validation, provenance, a typed schema, automated validation tests
+- Data pipelines: caching, resumable and idempotent runs, pilot runs, triage queues
 - HTTP: CORS, range requests (206), status codes (429, 503, 403), Content-Type
 - Binary format parsing: reading MP4 boxes to get duration and codec
 - Mobile web: iOS autoplay policy, safe-area insets, touch-target sizing, LAN device testing
@@ -264,6 +278,12 @@ move them behind a server without a rewrite.
 | Official release status | MusicBrainz's label separating real releases from promos and bootlegs | Earliest-date fix |
 | Partial date | A date known only to the month or year (`1975-05`, `1959`) | `dateSources` |
 | Placeholder value | A stand-in that looks like data but means "unknown" | iTunes `YYYY-01-01` |
+| Transient error | A failure that clears on retry (rate limits, server load) | 60 MusicBrainz 503s in pass 1 |
+| Negative cache | Caching a "not found" answer, usually with an expiry | Deliberately not used for MusicBrainz |
+| Unicode normalization (NFKD) | Splitting "é" into "e" plus a separate accent mark, so the mark can be removed | `norm()` bug fix |
+| False positive | A match or alert that looks right but isn't | Tommy Bolin's *Private Eyes* |
+| Guard condition | A check that must pass before an action is allowed | `namesArtist()` in the iTunes fallback |
+| Human-in-the-loop | An automated process that hands hard cases to a person | `review.json` |
 
 ## Milestone log
 
@@ -282,6 +302,7 @@ move them behind a server without a rewrite.
 | 2026-12-29 | Strict release-date rule implemented; all 17 tests pass |
 | 2026-12-30 | Curation script built (`scripts/curate.ts`) and piloted on 30 albums: 60% auto-accepted at first, 77% after fixes |
 | 2026-12-30 | Date rule extended to partial source dates (`YYYY`, `YYYY-MM`); iTunes `-01-01` placeholders flagged; 33 tests pass |
+| 2026-12-30 | Full curation run: 385 accepted, 151 flagged for review; 39 tests pass |
 
 ## AI-assisted development workflow
 

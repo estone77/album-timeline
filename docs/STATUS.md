@@ -1,6 +1,6 @@
 # Status
 
-**Last updated:** 2026-12-29 (end of session 3)
+**Last updated:** 2026-12-30 (end of session 4)
 **Current phase:** 1 (single player). Setup complete; no gameplay built yet.
 
 ## Where we left off
@@ -11,9 +11,13 @@ moves to phase 2 (multiplayer). Release dates stay "earliest worldwide" (a US-da
 considered and reverted). The album pool is final: 545 albums in `curation/seed-albums.json`,
 chosen in the pool picker (`docs/pool-picker.html`; private artifact
 https://claude.ai/artifact/7DrpAE1SihLKY84Czz3k9V). The strict date rule is implemented; all
-17 tests pass. Session 4 (2026-12-30): curation script built (`scripts/curate.ts`) and piloted on 30 albums.
-Partial source dates are now allowed and iTunes `-01-01` dates are flagged (decision log).
-**Next:** the full run (Next steps 5), at an off-peak hour for MusicBrainz.
+17 tests pass.
+
+Session 4 (2026-12-30): curation script built (`scripts/curate.ts`), piloted on 30 albums, then
+run over all 536 remaining seed albums: **385 auto-accepted** (`curation/accepted.json`), **151
+flagged** (`curation/review.json`, each with reasons, candidates and a suggested note). Partial
+source dates are now allowed and iTunes `-01-01` dates are flagged (decision log). 39 tests pass.
+**Next session starts at Next steps 5b:** build a small review page for the 151 flags, then merge.
 
 Notes for picking up:
 - **Windows + Vitest:** run `npm test` from a working directory with an UPPERCASE drive letter
@@ -22,12 +26,16 @@ Notes for picking up:
 - **MusicBrainz 503s:** heavy on 2026-12-29/30 even at 1 request/1.1 s ("server is currently
   busy"); it can also return an empty 200 under load. The script now sends a User-Agent with
   the repo URL as contact (owner approved). Run the full curation at an off-peak hour.
-- **Curation pilot (30 albums):** 23 auto-accepted (77%) after allowing partial dates. 7 flagged,
-  all real data problems: iTunes `-01-01` placeholder (Surfin' U.S.A.), MusicBrainz official
-  releases dated early (Violator, Is This It), collaboration filed under the first artist on
-  iTunes (Velvet Underground & Nico), seed fixes (At San Quentin's title is "Johnny Cash at San
-  Quentin"; Catch a Fire was credited to "The Wailers"), and The Fat of the Land (0 MusicBrainz
-  results, cause unknown). Full run: ~1.7 h, projected ~410 accepted / ~125 review.
+- **Curation results (full run):** 151 flags = 40 iTunes `-01-01` placeholders, 35 month
+  conflicts, 27 MusicBrainz no-match, 25 song not found/inexact, 12 iTunes album not found,
+  5 inexact album titles, 3 artist inexact, 3 iTunes artist not found (ABC, Wide Open Spaces,
+  Elephunk: seed artist fixes), 1 rate-limit error (Morning Glory: re-run picks it up). Known seed
+  fixes: At San Quentin's title is "Johnny Cash at San Quentin"; Catch a Fire was credited to
+  "The Wailers"; Garth Brooks is not on iTunes (No Fences needs a replacement).
+- **Re-running curation:** `npm run curate` re-uses `curation/cache/` (gitignored, so a fresh
+  machine refetches: ~1.7 h). Empty MusicBrainz searches are not cached, so each run re-asks
+  ~25 searches (a few minutes). The cache isn't committed, so run the merge on the machine that
+  holds it, or re-run there first.
 - The first `git push` needs a GitHub sign-in through Git Credential Manager, which can't
   prompt from Claude's non-interactive shell. Run the push in the Terminal panel. After one
   sign-in, credentials are stored and later pushes work from anywhere.
@@ -77,7 +85,11 @@ Notes for picking up:
 4. ~~Turn the probe into a curation script~~ Built 2026-12-30 (`npm run curate`; pilot 21/30 auto-accepted). Was: given artist + album + song, draft an `albums.json`
    entry (IDs, preview, artwork, source dates). Auto-accept when iTunes and MusicBrainz agree on
    the month; flag only conflicts and missing previews for owner review.
-5. Run the script over the seed list (`curation/seed-albums.json`) to grow `albums.json` to 545.
+5. ~~Run the script over the seed list~~ Done 2026-12-30: 385 accepted, 151 flagged.
+   - 5b. Build a review page for `curation/review.json`: each flag with its reasons, candidates,
+     and one-click "accept with note" / edit; output fixed entries.
+   - 5c. Merge accepted + reviewed entries into `albums.json` (`npm run curate:merge`, not built
+     yet: skip duplicate ids, then `npm test`).
 6. Decide the bonus-guess open questions (6–9 below).
 7. Plan the game state model (types + reducer in `src/game/`), then build the single-player UI.
 
@@ -206,3 +218,6 @@ promotional-use terms (open question 1), not the technology.
 | 2026-12-30 | MusicBrainz date = earliest date among the release group's OFFICIAL releases, not the group's `first-release-date` | The group date counts promos: Violator, Californication and Is This It came out months early in the pilot |
 | 2026-12-30 | `dateSources` may hold partial dates (`YYYY`, `YYYY-MM`). Periods agree when one contains the other; `released` must be a month some source reports, and no source may point earlier | Owner's call. MusicBrainz often knows only the year for pre-1980 albums; the full-date rule flagged albums that both sources agree on |
 | 2026-12-30 | Flag iTunes `YYYY-01-01` dates for review | Owner's call. iTunes uses January 1st as a year-only placeholder (Surfin' U.S.A.: 1963-01-01, actual 1963-03-25) |
+| 2026-12-30 | Never cache an empty MusicBrainz search; search 50 deep when the top 10 has no match | MusicBrainz returns count 0 under load (22 cached misses found); compilations push self-titled albums out of the top 10 |
+| 2026-12-30 | iTunes fallback may take an exact title from a differently named artist only if that name contains every word of the seed artist, and always marks the artist inexact (review) | "Hall & Oates" is "Daryl Hall & John Oates" on iTunes; the word check blocked Tommy Bolin's album of the same title |
+| 2026-12-30 | Commit `curation/accepted.json` and `review.json` | The review list must be reachable from both machines |
