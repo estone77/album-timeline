@@ -31,7 +31,14 @@ export function checkReleasedAgainstSources(album: Album): string[] {
   const earliest = [...sourceMonths].sort()[0]
   const sourcesDisagree = new Set(sourceMonths).size > 1
   const problems: string[] = []
-  // TODO(human): strict rule. Push a message when (1) `released` is not `earliest`,
-  // and (2) the sources disagree but `album.note` is missing or blank.
+  // Rule 1: the curated month must be the earliest month any source reports.
+  if (album.released !== earliest) {
+    problems.push(`released "${album.released}" is not the earliest source month "${earliest}"`)
+  }
+  // Rule 2: when sources disagree, a note must explain the choice. `?? ''` treats a missing
+  // note like an empty one; trim() makes a whitespace-only note count as blank.
+  if (sourcesDisagree && !(album.note ?? '').trim()) {
+    problems.push('sources disagree on the month but no note explains why')
+  }
   return problems
 }

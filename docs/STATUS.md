@@ -9,8 +9,7 @@ Session 3 (2026-12-29): goals revised (see Goals, Roadmap, decision log). Single
 phase 1; the 10-slot timeline moves to phase 2 (multiplayer). Release dates stay "earliest
 worldwide" (a switch to US dates was considered and reverted the same day). The album pool
 is final: 545 albums, frozen into `curation/seed-albums.json` (chosen in the pool picker,
-`docs/pool-picker.html`). **`npm test` shows 3 failing tests on purpose** (TDD "red" step):
-they pass once the `TODO(human)` in `checkReleasedAgainstSources` is filled in.
+`docs/pool-picker.html`). The strict date rule is implemented; all 17 tests pass.
 
 Notes for picking up:
 - The first `git push` needs a GitHub sign-in through Git Credential Manager, which can't
@@ -54,7 +53,7 @@ Notes for picking up:
 ## Next steps
 
 1. ~~Finish the spike on the iPhone.~~ Done 2026-12-09: all 5 tests pass.
-2. Implement the strict date rule in `checkReleasedAgainstSources` (`src/data/validate.ts`,
+2. ~~Implement the strict date rule~~ Done 2026-12-29 (all 17 tests pass). Was: `checkReleasedAgainstSources` (`src/data/validate.ts`,
    marked `TODO(human)`): two `if` checks that push a message when `released !== earliest`, and
    when `sourcesDisagree` with a blank `note`. Done when all 17 tests in `npm test` pass.
 3. ~~**Choose the album pool**~~ Done 2026-12-29: 545 albums in `curation/seed-albums.json`. Chosen in the pool picker (`docs/pool-picker.html`; private artifact copy:
