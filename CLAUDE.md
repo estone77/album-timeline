@@ -1,11 +1,13 @@
 # Album Timeline: project guide
 
-Mobile web game: place albums on a 10-slot timeline in order of original release.
+Mobile web game: place albums on a timeline in order of US release.
+Phase 1 (current): single player, endless mode (3 strikes, local high score), bonus borders for
+naming the artist (gold) or song (platinum). Phase 2 (later): multiplayer on a 10-slot timeline.
 Primary target: iPhone / iOS Safari. Roadmap and status live in `docs/STATUS.md`.
 
 ## Stack
 
-- Vite 8 + React 19 + TypeScript 7. Static site, no backend until roadmap phase 4.
+- Vite 8 + React 19 + TypeScript 7. Static site; no backend in phase 1.
 - Vitest (unit tests), Oxlint (linter).
 - Node 26 LTS, pinned by `.nvmrc` and `devEngines` in package.json (npm refuses other versions).
 - Data: iTunes Search API (artwork, 30 s previews) + curated `src/data/albums.json`.
@@ -26,7 +28,7 @@ Primary target: iPhone / iOS Safari. Roadmap and status live in `docs/STATUS.md`
 ## Layout
 
 - `src/game/` (planned): pure game rules as a reducer, `(state, action) => state`. No React,
-  DOM, or UI imports (Oxlint enforces this), so phase 4 can run the same code on a server.
+  DOM, or UI imports (Oxlint enforces this), so phase 2 (multiplayer) can run the same code on a server.
 - `src/ui/` (planned): React components.
 - `src/data/`: `albums.json` (curated source of truth), `albums.ts` (types), `validate.ts` (data-quality checks).
 - `spikes/`: experiments and their recorded results. Not part of the production build.
@@ -34,8 +36,9 @@ Primary target: iPhone / iOS Safari. Roadmap and status live in `docs/STATUS.md`
 
 ## Conventions
 
-- **Release dates:** `released` is the ORIGINAL release month, ISO 8601 `YYYY-MM`, earliest
-  release worldwide. Never copy an API date unchecked: cross-check iTunes against MusicBrainz,
+- **Release dates:** `released` is the ORIGINAL release month, ISO 8601 `YYYY-MM`, of the
+  first US release (decided 2026-12-29; data, validator, and tests still use "earliest
+  worldwide" until the migration in STATUS.md next steps 2). Never copy an API date unchecked: cross-check iTunes against MusicBrainz,
   keep both full dates in `dateSources`, and explain any conflict in `note`.
 - **Apple terms:** stream previews only (never download or cache the audio). Show a
   "Listen on Apple Music" link and "provided courtesy of iTunes" attribution near previews.
@@ -50,6 +53,8 @@ Primary target: iPhone / iOS Safari. Roadmap and status live in `docs/STATUS.md`
 - **Start of session:** `git pull`, then read `docs/STATUS.md`.
 - **End of session:** update `docs/STATUS.md` and `docs/PORTFOLIO.md` (including the glossary
   and milestone log), commit, push.
+- **Whenever goals, rules, stack, or conventions change:** update `README.md` and this file in
+  the same commit, not just STATUS.md.
 - Nothing important lives only in chat history or on one machine: the user works from a
   Windows PC and a Mac, in both the Claude desktop app and the VS Code extension.
 

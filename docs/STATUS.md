@@ -1,15 +1,15 @@
 # Status
 
-**Last updated:** 2026-12-09
-**Current phase:** 1 (solo play, local only). Setup complete; no gameplay built yet.
+**Last updated:** 2026-12-29
+**Current phase:** 1 (single player). Setup complete; no gameplay built yet.
 
 ## Where we left off
 
-Session 2 (2026-12-09): the iTunes spike is complete (iPhone playback passes all 5 tests).
-The strict date rule was chosen and written as 5 tests. **`npm test` currently shows 3 failing
-tests on purpose** (TDD "red" step): they pass once the `TODO(human)` in
-`checkReleasedAgainstSources` (`src/data/validate.ts`) is filled in. Next session starts at
-**Next steps** item 2.
+Session 3 (2026-12-29): goals revised (see Goals, Roadmap, decision log). Single player is
+phase 1; the 10-slot timeline moves to phase 2 (multiplayer). Release dates switch to the US
+release, which needs a new US date source before the strict date rule can be finished (see
+Next steps 2). **`npm test` shows 3 failing tests on purpose** (TDD "red" step); they will be
+rewritten for the US rule.
 
 Notes for picking up:
 - The first `git push` needs a GitHub sign-in through Git Credential Manager, which can't
@@ -18,52 +18,71 @@ Notes for picking up:
 
 ## Goals
 
-Place albums in order of original release on a 10-album timeline. The player starts with one
-album placed. Each turn shows a new album (artwork + a 20 s or longer clip of a well-known song)
-to place. A wrong placement is a strike; 3 strikes ends the game; filling 10 slots wins.
-Mobile-first; iPhone / iOS Safari is the main target.
+### Phase 1: single player (endless mode)
+
+- Place albums in order of US release on a timeline that keeps growing. The player starts
+  with one album placed. Each turn shows a new album (artwork + a 20 s or longer clip of a
+  well-known song) to place.
+- A wrong placement is a strike. The run continues until **3 strikes**. Score = albums
+  placed correctly. The best score is saved as a **local high score** (per device).
+- Albums released in the **same month** can go in either order.
+- **Bonus guesses:** for each album, the player may name the **artist** and, separately, the
+  **song**. A correct artist earns a **gold border** on that album in the timeline; a correct
+  song earns a **platinum border**. The two are independent: naming the song does not credit
+  the artist. Neither answer is revealed while the other is being guessed. Answer fields
+  autocomplete from a dropdown as the player types.
+- Deployed as a static site on a free hosting tier, so friends can play from a link in
+  iPhone Safari. Mobile-first; iPhone / iOS Safari is the main target.
+
+### Phase 2: multiplayer
+
+- A fixed **10-slot timeline**: the first player to fill 10 slots wins; 3 strikes and you're
+  out. Format (pass-and-play on one device, or live online across devices) not yet decided.
+  Game rules stay pure logic in `src/game/` so they can move behind a server if needed.
 
 ## Roadmap
 
-Build in order. Design so later phases don't need a rewrite.
-
-1. **Solo play**, running locally. *(current)*
-2. **Pass-and-play** multiplayer on one shared device.
-3. **Hosted online** for free (static hosting).
-4. **Live online multiplayer** across devices. Game rules (pure logic in `src/game/`) move
-   behind a realtime backend.
+1. **Single player**, built and played locally. *(current)*
+   - Deploy to free static hosting; share the link with friends.
+   - Visual design pass, led by the owner, editing design tokens (CSS custom properties).
+2. **Multiplayer** with the 10-slot timeline. Later.
 
 ## Next steps
 
 1. ~~Finish the spike on the iPhone.~~ Done 2026-12-09: all 5 tests pass.
-2. Implement the strict date rule in `checkReleasedAgainstSources` (`src/data/validate.ts`,
-   marked `TODO(human)`): two `if` checks that push a message when `released !== earliest`, and
-   when `sourcesDisagree` with a blank `note`. Done when all 17 tests in `npm test` pass.
-3. Decide open questions 1–3 below (they shape the data and the rules).
+2. **Switch dates to the US release.** iTunes dates are label-supplied and not reliably US
+   (OK Computer: iTunes 1997-05-21 is the Japan date; the US release was 1997-07). Plan: add a
+   MusicBrainz US release-event date to `dateSources`, re-check all 10 albums, then rewrite
+   the strict-rule tests and finish the `TODO(human)` in `checkReleasedAgainstSources`.
+3. Decide the bonus-guess open questions (6–9 below).
 4. Turn the probe into a curation script: given artist + album + song, draft an `albums.json`
-   entry (IDs, preview, artwork, both source dates) for human review.
-5. Grow `albums.json` well past 10. One game draws at most 12 albums (1 starting + 9 correct
-   + 2 strikes, assuming a wrongly placed album is discarded), so replayability needs a much
-   larger pool.
-6. Plan the game state model (types + reducer in `src/game/`), then build the solo-play UI.
+   entry (IDs, preview, artwork, source dates) for human review.
+5. Grow `albums.json` to 100+. Endless mode has no cap on albums per run, so a small pool
+   runs dry within one game.
+6. Plan the game state model (types + reducer in `src/game/`), then build the single-player UI.
 
 ## Open questions
 
 1. **Apple's Search API terms.** They allow previews and artwork "only to promote store
    content and not for entertainment purposes", require a store badge/link near each
    preview, "provided courtesy of iTunes" attribution, and streaming only (no download or
-   cache). A game is entertainment, so this is a gray area. Fine for private local play
-   (phases 1–2). Decide before phase 3 (public hosting): add the badge/link and attribution
-   to the game UI and accept the risk, keep the hosted game unlisted/private, or find
-   licensed audio.
-2. **Which country's release counts?** Current rule: the earliest release anywhere in the world
-   (matches MusicBrainz "first release date"). Alternative: the US release (matches iTunes).
-   Example: Sgt. Pepper is 1967-05 by the first rule, 1967-06 by the second.
-3. **Same-month ties.** If two albums share a release month, is either order correct?
+   cache). A game is entertainment, so this is a gray area. Decide before deploying: add the
+   badge/link and attribution to the game UI and share the link only with friends (unlisted),
+   or find licensed audio.
+2. ~~Which country's release counts?~~ Decided 2026-12-29: US release.
+3. ~~Same-month ties.~~ Decided 2026-12-29: either order is correct.
 4. **License.** The repo is public with no license (all rights reserved). Add MIT if you want
    others to be able to reuse the code.
-5. **Phase 3 host** (GitHub Pages, Cloudflare Pages, Netlify) and **phase 4 realtime backend**:
-   not needed yet.
+5. **Host** (GitHub Pages, Cloudflare Pages, Netlify). Leaning GitHub Pages: the repo is
+   already there.
+6. **Artwork gives answers away.** Many covers print the artist name, and title-track songs
+   share the album title. Hide or blur the artwork until both guesses are made, or accept it?
+7. **Guess timing and strikes.** Are guesses made before or after placing? Can a wrongly
+   placed (discarded) album still earn a border, given it never appears in the timeline?
+8. **Do borders score points?** Cosmetic only, or bonus points toward the high score?
+9. **Answer matching.** Recommended: the player must pick from the autocomplete dropdown and
+   the pick is compared by ID (no fuzzy text matching). Should the dropdown list only the
+   pool's artists and songs, or add decoys so it doesn't narrow the answer too much?
 
 ## Spike: iTunes Search API (2026-12-08)
 
@@ -142,4 +161,10 @@ promotional-use terms (open question 1), not the technology.
 | 2026-12-08 | Store `released` as `YYYY-MM`, earliest worldwide release; keep iTunes and MusicBrainz dates in `dateSources`; explain conflicts in `note` | User asked for month as well as year; sources disagree on days; provenance makes every date auditable |
 | 2026-12-08 | Find albums by iTunes artist-ID lookup, not keyword search | Keyword search ranked tribute albums above the originals and missed 2 of 10 |
 | 2026-12-09 | Strict date rule: `released` must equal the earliest month in `dateSources`; a `note` is required when sources disagree | Enforces the "earliest worldwide" convention in code, not just in docs. Trade-off: a curator who knows an earlier date than both sources must add a third source |
-| 2026-12-08 | Game rules will live in `src/game/` as pure logic; lint rule forbids React/UI imports there | Phase 4 can run the same rules on a server without a rewrite |
+| 2026-12-08 | Game rules will live in `src/game/` as pure logic; lint rule forbids React/UI imports there | Phase 2 (multiplayer) can run the same rules on a server without a rewrite |
+| 2026-12-29 | Phase 1 = single player, endless mode (play until 3 strikes, high score); free static hosting | Owner's goal: share a link with friends on iPhone |
+| 2026-12-29 | Phase 2 = multiplayer with the 10-slot timeline; replaces the old phases 2–4 (pass-and-play, hosting, live multiplayer) | Owner's call: ship single player first, multiplayer later |
+| 2026-12-29 | High scores stored locally (per device, `localStorage`) | No backend needed in phase 1 |
+| 2026-12-29 | Same-month releases: either order is correct | Dates are stored at month precision, so the game can't know which came first |
+| 2026-12-29 | `released` = US release month (replaces "earliest worldwide") | Owner's call. Requires a US-specific date source (next steps 2) |
+| 2026-12-29 | Bonus guesses: artist (gold border) and song (platinum border), guessed independently, autocomplete dropdown | Owner's feature request; details in open questions 6–9 |

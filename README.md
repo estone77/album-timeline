@@ -1,7 +1,11 @@
 # Album Timeline
 
-A mobile web game: hear a song, see the album cover, and place the album on a 10-slot
-timeline in order of original release. Three wrong placements and you're out.
+A mobile web game: hear a song, see the album cover, and place the album on a timeline in
+order of US release. Keep building the timeline until you make three wrong placements, and
+try to beat your high score. Name the artist for a gold border and the song for a platinum one.
+
+- **Phase 1 (in progress):** single player, endless mode, playable from a link in iPhone Safari.
+- **Phase 2 (later):** multiplayer on a 10-slot timeline.
 
 Built for iPhone Safari with Vite, React, and TypeScript. Early development: the project
 setup, data-source spike, and first curated albums are done; gameplay is next.
