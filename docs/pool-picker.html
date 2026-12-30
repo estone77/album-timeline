@@ -708,7 +708,7 @@ const ERAS = [
   { name: 'Pop 2008–16', test: a => a.g === 'P' && a.year >= 2008, lo: 0, hi: 18 },
   { name: 'Rap 2010–16', test: a => a.g === 'H' && a.year >= 2010, lo: 0, hi: 12 },
 ];
-const STORE = 'album-pool-picker-v2';
+const STORE = 'album-pool-picker-v3';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -716,10 +716,10 @@ let flips = new Set(); // keys whose state differs from the default
 let genreFilter = null;
 
 function start(saved) {
-  let keys = saved && saved.v === 2 && Array.isArray(saved.flips) ? saved.flips : null;
+  let keys = saved && saved.v === 3 && Array.isArray(saved.flips) ? saved.flips : null;
   if (!keys) { try { keys = JSON.parse(localStorage.getItem(STORE) || '[]'); } catch { keys = []; } }
   flips = new Set(keys.filter(k => albums.some(a => a.key === k)));
-  window.claude?.hot?.snapshot(() => ({ v: 2, flips: [...flips] }));
+  window.claude?.hot?.snapshot(() => ({ v: 3, flips: [...flips] }));
   render();
 }
 const isIn = a => a.alt ? flips.has(a.key) : !flips.has(a.key);
