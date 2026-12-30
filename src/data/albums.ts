@@ -1,4 +1,4 @@
-import albumsJson from './albums.json'
+import albumsJson from './albums.json' with { type: 'json' }
 
 /**
  * One curated album. albums.json is the source of truth and is reviewed by hand:

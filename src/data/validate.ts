@@ -1,4 +1,4 @@
-import type { Album } from './albums'
+import type { Album } from './albums.ts'
 
 const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 /** A full ISO 8601 date, or a partial one (year-month or year) when a source knows no more. */
