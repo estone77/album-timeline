@@ -1,20 +1,21 @@
 # Album Timeline: project write-up
 
 A running record for presenting this project. Everything here was actually built or decided;
-dates are in the milestone log. Status as of 2026-12-08: setup and data-source validation done,
-gameplay not yet built.
+dates are in the milestone log. Status as of 2026-12-29: setup, data-source validation, date-validation rule, and the
+545-album pool selection done; curation script and gameplay not yet built.
 
 ## Summary
 
 **Elevator pitch:** A mobile web game where you hear a song, see the album cover, and place the
-album on a timeline in order of original release.
+album on a timeline in order of original release. Keep going until three wrong placements and
+chase a high score; name the artist or song for bonus borders.
 
 Album Timeline is a mobile-first single-page application (SPA) targeting iOS Safari, built with
 Vite, React, and TypeScript as a static site. Artwork and 30-second previews come from the
 iTunes Search API, while release dates come from a curated, version-controlled JSON dataset that
 is cross-checked against MusicBrainz, because API dates are unreliable for reissues and regional
-releases. The game rules are designed as pure logic, isolated from the UI, so a later phase can
-move them behind a realtime multiplayer backend without a rewrite.
+releases. The game rules are designed as pure logic, isolated from the UI, so phase 2 (multiplayer) can
+move them behind a server without a rewrite.
 
 ## Tech stack and architecture
 
@@ -26,7 +27,7 @@ move them behind a realtime multiplayer backend without a rewrite.
 | Testing | Vitest 5 | Shares Vite's config; tests pure logic and data quality without a browser |
 | Linting | Oxlint | create-vite's default; also enforces an architectural boundary (below) |
 | Runtime | Node 26 LTS | Pinned with `.nvmrc`, `engines`, and `devEngines` (npm refuses other versions) |
-| Hosting | None yet (static site) | No backend needed until live multiplayer (phase 4) |
+| Hosting | Free static hosting (GitHub Pages planned) | Phase 1 needs no backend: the album catalog ships as a JSON file and high scores stay on the device |
 | Data | iTunes Search API + curated `albums.json` | See key decisions |
 
 **Architecture (current and planned):**
@@ -46,8 +47,8 @@ move them behind a realtime multiplayer backend without a rewrite.
   and has stable preview URLs that can be stored in a static JSON file. Trade-off: Apple's terms
   restrict previews to promotional use, recorded as an open question before public hosting.
 - **Static site, no backend (for now).** Zero hosting cost and no server to operate; the API's
-  CORS support lets the browser call it directly. A backend is deferred to phase 4, when
-  multiplayer state must be shared across devices.
+  CORS support lets the browser call it directly. A backend is deferred to phase 2, and only if
+  multiplayer goes online across devices.
 - **Curated dataset as source of truth.** API release dates are wrong for reissues, and
   regional releases differ. Each album stores `released` (original month) plus both source
   dates (`dateSources`) for provenance, and a `note` when sources conflict.
@@ -58,9 +59,21 @@ move them behind a realtime multiplayer backend without a rewrite.
   sources, and a `note` is required whenever sources disagree. This enforces the "earliest
   worldwide release" convention in code rather than only in documentation. Trade-off: if a
   curator knows an earlier date than both sources, they must add a third source to pass.
-  Specified test-first (tests written 2026-12-09; implementation in progress).
+  Specified test-first: 5 failing tests written 2026-12-09, implementation passed them 2026-12-29.
 - **Game state as a pure reducer (planned).** A pure function is deterministic and testable,
-  and the same code can run in the browser (phases 1–3) or on an authoritative server (phase 4).
+  and the same code can run in the browser (phase 1) or on an authoritative server (phase 2).
+- **Static curated catalog over live API fetches.** No API returns "well-known albums"; live
+  fetches would bring unchecked reissue dates, guess the wrong song, and hit iTunes's ~20
+  calls/min limit at every game start. Instead a 545-album catalog ships with the game and each
+  game shuffles it client-side. Hosting cost is the same at 10 or 500 albums (~50 KB of JSON);
+  the real cost is curation time, which a script plus automated validation reduces to
+  reviewing only flagged conflicts.
+- **Simplest date rule kept after reconsidering.** Switching to US release dates was decided,
+  then reverted the same day: US dates need per-edition country filtering in MusicBrainz
+  (with special cases for worldwide digital releases), while "earliest worldwide" is one field.
+- **Data separated from page code.** The final pool was exported from the picker page into a
+  data-only seed file (`curation/seed-albums.json`, one record per line) so edits produce
+  one-line diffs and can't break code.
 - **Repository hygiene for two operating systems.** `.gitattributes` normalizes line endings to
   LF; `.editorconfig` and shared VS Code settings keep formatting identical; commit identity
   uses a GitHub noreply email set per repo.
@@ -87,8 +100,8 @@ move them behind a realtime multiplayer backend without a rewrite.
   an explicit rule (earliest worldwide release).
 
 **Choosing an audio source a static site can use**
-- *Situation:* the game needs 20 s+ clips with no login or subscription, and no backend until
-  phase 4.
+- *Situation:* the game needs 20 s+ clips with no login or subscription, and no backend in
+  phase 1.
 - *Task:* verify a source before building on it, including iOS Safari playback.
 - *Action:* wrote a probe that checks auth, CORS headers, HTTP range support, and the audio
   format by parsing the MP4 header from a 64 KB range request (no full download, per Apple's
@@ -97,6 +110,17 @@ move them behind a realtime multiplayer backend without a rewrite.
   stable URLs); Deezer failed on CORS and 15-minute URL expiry. On a real iPhone, all 5
   playback tests passed (including silent mode and delayed play on an unlocked element),
   confirming the tap-to-unlock, single-audio-element pattern.
+
+**An edit script silently broke the pool picker**
+- *Situation:* the album-selection page rendered nothing after two updates. Data checks had
+  passed because the album list was intact.
+- *Task:* find and fix the cause, and stop it recurring.
+- *Action:* traced it to an edit script that split the file on a delimiter (a backtick followed by a semicolon) that
+  also appeared in the page's code, discarding everything after the second match. Rebuilt the
+  code from the last good commit, split only at the first match after the data, and added a
+  syntax check plus a smoke test (running the page script against a stub DOM) after every edit.
+- *Result:* page restored; later edits verified before release. Longer-term fix: the final
+  data moved into its own file, away from page code.
 
 ## Skills and concepts demonstrated
 
@@ -141,8 +165,8 @@ move them behind a realtime multiplayer backend without a rewrite.
 | Dev server | Local server that serves the app during development | `npm run dev` |
 | HMR (hot module replacement) | Updating changed code in the browser without a full reload | Vite dev server |
 | SPA (single-page application) | A web app that loads one HTML page and updates it with JavaScript | The game |
-| Static site | Files served as-is with no application server | Phases 1–3 |
-| Backend | Server-side code and data | Deferred to phase 4 |
+| Static site | Files served as-is with no application server | Phase 1 |
+| Backend | Server-side code and data | Deferred to phase 2 (only if online) |
 | Lockfile | Records exact dependency versions for reproducible installs | `package-lock.json` |
 | `npm ci` | Clean install exactly from the lockfile | SETUP.md |
 | devDependency | A package needed only for development or build | Vitest, Oxlint, TypeScript |
@@ -184,9 +208,9 @@ move them behind a realtime multiplayer backend without a rewrite.
 | LAN / network profile | Local network; Windows' Public profile blocks inbound connections, Private allows them | Phone testing |
 | Pure function | Output depends only on inputs, with no side effects | Planned game rules |
 | Reducer | A pure function `(state, action) => newState` | Planned `src/game/` |
-| Authoritative server | The server whose copy of game state is the official one | Phase 4 plan |
-| Pass-and-play | Multiplayer by handing one device between players | Phase 2 |
-| Realtime backend | A server that pushes state changes to clients instantly | Phase 4 |
+| Authoritative server | The server whose copy of game state is the official one | Phase 2 option |
+| Pass-and-play | Multiplayer by handing one device between players | Phase 2 option |
+| Realtime backend | A server that pushes state changes to clients instantly | Phase 2 option |
 | Idempotent | Safe to run more than once with the same result | Why setup steps weren't re-run |
 | Working tree | The files on disk, compared against the last commit | `git status` |
 | Upstream tracking branch | The remote branch a local branch compares itself against | `main` ↔ `origin/main` |
@@ -198,6 +222,34 @@ move them behind a realtime multiplayer backend without a rewrite.
 | Test fixture | Known, controlled data a test runs against | `make()` in `albums.test.ts` |
 | Guard clause | An early return that handles an invalid case first | No-sources check in `validate.ts` |
 | Lexicographic sort | Sorting by text order; for `YYYY-MM` strings it equals date order | Finding the earliest source month |
+| Endless mode | A game with no win state: play continues until a fail condition (3 strikes) | Phase 1 rules |
+| Static hosting | A server that only sends prebuilt files; code runs in the visitor's browser | GitHub Pages plan |
+| Application server | A server that runs your code on each request, often with a database | Not needed in phase 1 |
+| Serverless function | Small server-side code run only when called, billed per use | Option for a future global leaderboard |
+| CDN (content delivery network) | Servers worldwide that cache copies of files near visitors | Why static hosting is free |
+| `localStorage` | Browser key-value storage that persists per device | Local high scores; picker selections |
+| Design tokens | Named design values (colors, fonts, spacing) stored as CSS custom properties | Planned design pass |
+| Combobox | A text input with a filtering dropdown of suggestions | Bonus-guess autocomplete |
+| Static catalog | A fixed, curated dataset bundled with the app | `albums.json` |
+| Client-side shuffle | Randomizing order in the browser rather than on a server | Random draw per game |
+| Payload | The data a client downloads for a request | ~50 KB for the album catalog |
+| Seed list | The input list a script expands into full records | `curation/seed-albums.json` |
+| Migration | Updating existing data to fit a new rule or schema | US-date plan (reverted) |
+| Release event (MusicBrainz) | A country + date pair for one edition of an album | US-date plan (reverted) |
+| Delimiter | A character sequence used to split text | Cause of the picker bug |
+| Truncation | Data silently cut off | Picker bug |
+| Smoke test | A quick run checking that something works at all | Picker checks after each edit |
+| Regression | Something that worked, broken by a later change | What `npm test` guards against |
+| Guard rail | An automated check that runs on every change, not once | `validate.ts` via `npm test` |
+| CI (continuous integration) | Running tests automatically on every push | Planned with deploy |
+| Nullish coalescing (`??`) | Use a fallback when a value is null/undefined; like SQL `COALESCE` | Note check in `validate.ts` |
+| Template literal | A backtick string with `${...}` placeholders | Validation messages |
+| Staging area | The set of changes the next commit will include (`git add`) | Commit workflow |
+| Here-string | PowerShell multi-line string literal (`@'...'@`) | Commit-message pitfall |
+| App execution alias | A Windows stub (e.g. `python.exe`) that opens the Microsoft Store | Python check |
+| PATH | The list of folders the shell searches for commands | Python check |
+| Exit code | A program's numeric result; 0 usually means success | `winget` returned 20 = no match |
+| Stacked bar chart | Bars split into colored segments per category | Pool picker |
 
 ## Milestone log
 
@@ -210,6 +262,10 @@ move them behind a realtime multiplayer backend without a rewrite.
 | 2026-12-08 | Project docs: CLAUDE.md, STATUS, SETUP, PORTFOLIO |
 | 2026-12-09 | iTunes spike completed: all 5 playback tests pass in iPhone Safari |
 | 2026-12-09 | Strict release-date rule chosen and specified as 5 unit tests (implementation in progress) |
+| 2026-12-29 | Goals revised: phase 1 single-player endless mode with bonus borders; phase 2 multiplayer (10-slot) |
+| 2026-12-29 | Pool picker page built (chart, era targets, selectable candidates); 4 rounds of owner refinement |
+| 2026-12-29 | Final 545-album pool frozen as `curation/seed-albums.json` |
+| 2026-12-29 | Strict release-date rule implemented; all 17 tests pass |
 
 ## AI-assisted development workflow
 
@@ -222,6 +278,9 @@ VS Code extension. How I direct and review it:
 - **I require verification before commitment:** the data source had to pass a recorded spike
   (API, media format, and CORS checks) and a real-device iPhone playback test, which I ran
   myself.
+- **I reshape scope as I learn:** I cut the roadmap from four phases to two, reversed a date
+  decision once its cost was clear, and refined the album pool over four rounds in a picker
+  page built for that purpose.
 - **I write the core rules myself:** for logic that encodes a design decision (e.g. the
   release-date validation rule), I choose the policy, the agent writes tests that pin it down,
   and I implement the function.

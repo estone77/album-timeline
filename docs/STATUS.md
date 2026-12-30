@@ -1,15 +1,18 @@
 # Status
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-29 (end of session 3)
 **Current phase:** 1 (single player). Setup complete; no gameplay built yet.
 
 ## Where we left off
 
 Session 3 (2026-12-29): goals revised (see Goals, Roadmap, decision log). Single player is
-phase 1; the 10-slot timeline moves to phase 2 (multiplayer). Release dates stay "earliest
-worldwide" (a switch to US dates was considered and reverted the same day). The album pool
-is final: 545 albums, frozen into `curation/seed-albums.json` (chosen in the pool picker,
-`docs/pool-picker.html`). The strict date rule is implemented; all 17 tests pass.
+phase 1 (endless mode, local high score, gold/platinum bonus borders); the 10-slot timeline
+moves to phase 2 (multiplayer). Release dates stay "earliest worldwide" (a US-date switch was
+considered and reverted). The album pool is final: 545 albums in `curation/seed-albums.json`,
+chosen in the pool picker (`docs/pool-picker.html`; private artifact
+https://claude.ai/artifact/7DrpAE1SihLKY84Czz3k9V). The strict date rule is implemented; all
+17 tests pass. **Next session starts at Next steps 4: plan the curation script** (plan first,
+show the owner, then build).
 
 Notes for picking up:
 - The first `git push` needs a GitHub sign-in through Git Credential Manager, which can't
@@ -87,6 +90,10 @@ Notes for picking up:
 9. **Answer matching.** Recommended: the player must pick from the autocomplete dropdown and
    the pick is compared by ID (no fuzzy text matching). Should the dropdown list only the
    pool's artists and songs, or add decoys so it doesn't narrow the answer too much?
+   Note: song titles repeat across albums ("Crazy": Patsy Cline and Gnarls Barkley), so a song
+   guess must be checked against the album being played, not looked up across the pool.
+10. **Song year vs album year.** The owner said "songs between 1950 and 2016"; the pool was
+   filtered by album release year (what the timeline sorts on). Confirm that's what was meant.
 
 ## Spike: iTunes Search API (2026-12-08)
 
