@@ -284,6 +284,8 @@ move them behind a server without a rewrite.
 | False positive | A match or alert that looks right but isn't | Tommy Bolin's *Private Eyes* |
 | Guard condition | A check that must pass before an action is allowed | `namesArtist()` in the iTunes fallback |
 | Human-in-the-loop | An automated process that hands hard cases to a person | `review.json` |
+| Untracked file | A local file Git hasn't added to version control | The local Codex guide during the handoff check |
+| Production build | The optimized files a web server can deliver to players | Vite output in `dist/` |
 
 ## Milestone log
 
@@ -303,6 +305,7 @@ move them behind a server without a rewrite.
 | 2026-12-30 | Curation script built (`scripts/curate.ts`) and piloted on 30 albums: 60% auto-accepted at first, 77% after fixes |
 | 2026-12-30 | Date rule extended to partial source dates (`YYYY`, `YYYY-MM`); iTunes `-01-01` placeholders flagged; 33 tests pass |
 | 2026-12-30 | Full curation run: 385 accepted, 151 flagged for review; 39 tests pass |
+| 2026-12-30 | Verified the Codex handoff on Windows. All 39 tests, lint and the production build passed without code changes. |
 
 ## AI-assisted development workflow
 

@@ -1,6 +1,6 @@
 # Status
 
-**Last updated:** 2026-12-30 (end of session 4)
+**Last updated:** 2026-12-30 (session 5)
 **Current phase:** 1 (single player). Setup complete; no gameplay built yet.
 
 ## Where we left off
@@ -17,12 +17,16 @@ Session 4 (2026-12-30): curation script built (`scripts/curate.ts`), piloted on 
 run over all 536 remaining seed albums: **385 auto-accepted** (`curation/accepted.json`), **151
 flagged** (`curation/review.json`, each with reasons, candidates and a suggested note). Partial
 source dates are now allowed and iTunes `-01-01` dates are flagged (decision log). 39 tests pass.
-**Next session starts at Next steps 5b:** build a small review page for the 151 flags, then merge.
+
+Session 5 (2026-12-30): verified the Codex handoff on Windows with Node 26.15.1. All 39 tests,
+lint and the production build passed. The local `AGENTS.md` matches `CLAUDE.md` except for the
+app name. It was untracked at verification time, so check for it on the Mac.
+**Next step 5b:** build the review page from the 151 saved flags. No new API run is needed.
 
 Notes for picking up:
-- **Windows + Vitest:** run `npm test` from a working directory with an UPPERCASE drive letter
-  (`C:\...`). The VS Code shell starts in `c:\...`, which makes Vitest load its runner twice and
-  every suite fails with `Cannot read properties of undefined (reading 'config')`.
+- **Windows:** if PowerShell blocks `npm.ps1`, use `npm.cmd test`, `npm.cmd run lint` and
+  `npm.cmd run build`. The test launcher in `scripts/vitest.ts` now uppercases the drive
+  letter automatically so Vitest loads its runner only once.
 - **MusicBrainz 503s:** heavy on 2026-12-29/30 even at 1 request/1.1 s ("server is currently
   busy"); it can also return an empty 200 under load. The script now sends a User-Agent with
   the repo URL as contact (owner approved). Run the full curation at an off-peak hour.
