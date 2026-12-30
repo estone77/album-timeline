@@ -177,5 +177,6 @@ promotional-use terms (open question 1), not the technology.
 | 2026-12-29 | Pool target ~300 albums, 1950–2016, weighted to 1965–2000; pop 2008–16 and rap 2010–16 kept small | Owner's taste; avoids "greatest albums" lists that over-weight recent pop and rap |
 | 2026-12-29 | Pool target raised to 500; no country albums (folk kept); all first-round alternates included; +15 pop, +12 jazz (1968–82, leaning fusion) | Owner refinement in the pool picker, round 1 |
 | 2026-12-29 | Round 2: country restored; round-1 pop additions removed; 15 pop albums from 1997–2016 added (pool now 521) | Owner refinement in the pool picker |
+| 2026-12-29 | Round 3: owner selected 24 alternates (pool now 545) | Owner refinement in the pool picker |
 | 2026-12-29 | No per-album owner review: auto-accept when sources agree on the month, review only flagged conflicts | Owner doesn't want to review 300 entries; the spike showed ~90% of months agree |
 | 2026-12-29 | Bonus guesses: artist (gold border) and song (platinum border), guessed independently, autocomplete dropdown | Owner's feature request; details in open questions 6–9 |
