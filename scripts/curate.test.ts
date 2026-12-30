@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { albums } from '../src/data/albums.ts'
-import { albumId, bestMatch, earliestDate, lucene, norm, spread, stripEdition } from './curate.ts'
+import { albumId, bestMatch, creditMatches, earliestDate, lucene, namesArtist, norm, spread, stripEdition, titleMatches } from './curate.ts'
 
 describe('albumId', () => {
   it('reproduces every hand-made id in albums.json', () => {
@@ -12,6 +12,10 @@ describe('norm', () => {
   it('treats & as "and" and ignores accents and punctuation', () => {
     expect(norm('Prince & The Revolution')).toBe(norm('Prince and the Revolution'))
     expect(norm('Beyoncé')).toBe('beyonce')
+  })
+  it('drops accents inside a word without splitting it', () => {
+    expect(norm("(Pronounced 'Lĕh-'nérd 'Skin-'nérd)")).toBe(norm('Pronounced Leh-Nerd Skin-Nerd'))
+    expect(norm('Céline Dion')).toBe('celine dion')
   })
   it('ignores periods, so abbreviations match', () => {
     expect(norm("Surfin' U.S.A.")).toBe(norm("Surfin' USA"))
@@ -55,6 +59,29 @@ describe('earliestDate', () => {
   })
   it('upgrades to a full date within the same period', () => {
     expect(earliestDate(['1975-05', '2000-07-04', '1975-05-01'])).toBe('1975-05-01')
+  })
+})
+
+describe('MusicBrainz matching', () => {
+  it('accepts a credit that starts with the seed artist, ignoring "The"', () => {
+    expect(creditMatches('The Mahavishnu Orchestra with John McLaughlin', 'Mahavishnu Orchestra')).toBe(true)
+    expect(creditMatches('Fugees (Refugee Camp)', 'Fugees')).toBe(true)
+  })
+  it('rejects a different artist that merely shares a first word', () => {
+    expect(creditMatches('Princess Nokia', 'Prince')).toBe(false)
+  })
+  it('matches either half of a double title', () => {
+    expect(titleMatches('Otis Blue / Otis Redding Sings Soul', 'Otis Blue')).toBe(true)
+    expect(titleMatches('Otis Blue / Otis Redding Sings Soul', 'Otis')).toBe(false)
+  })
+})
+
+describe('namesArtist (iTunes cross-artist fallback)', () => {
+  it('accepts a fuller name containing every word of the seed artist', () => {
+    expect(namesArtist('Daryl Hall & John Oates', 'Hall & Oates')).toBe(true)
+  })
+  it('rejects an unrelated artist with an album of the same title', () => {
+    expect(namesArtist('Tommy Bolin', 'Hall & Oates')).toBe(false)
   })
 })
 

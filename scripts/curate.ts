@@ -84,9 +84,12 @@ export const norm = (s: string): string =>
     .toLowerCase()
     .replace(/&/g, ' and ')
     .replace(/\./g, '') // "U.S.A." matches "USA"
-    .normalize('NFKD')
+    .normalize('NFKD') // "é" -> "e" + accent mark...
+    .replace(/[\u0300-\u036f]/g, '') // ...then drop the mark, or "Lĕh" becomes "le h"
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
+
+const withoutThe = (s: string) => norm(s).replace(/^the /, '')
 
 /** Slug used for Album.id: "the" prefix dropped, e.g. "beatles--sgt-pepper-s-lonely-hearts-club-band". */
 export const slug = (s: string): string =>
@@ -179,7 +182,10 @@ async function getJson<T>(url: string, kind: 'itunes' | 'mb'): Promise<T> {
     // Not cached yet.
   }
   const json = await fetchWithRetry(url, kind)
-  await writeFile(file, JSON.stringify(json))
+  // MusicBrainz sometimes answers a search with count 0 when overloaded. Don't cache that, or
+  // the miss is replayed forever; a later run asks again.
+  const emptySearch = kind === 'mb' && (json as { count?: number }).count === 0
+  if (!emptySearch) await writeFile(file, JSON.stringify(json))
   return json as T
 }
 
@@ -200,6 +206,15 @@ interface ItunesResult {
   trackViewUrl?: string
 }
 const itunes = (path: string) => getJson<{ results: ItunesResult[] }>(`https://itunes.apple.com/${path}`, 'itunes')
+
+/**
+ * Does an iTunes artist name contain every word of the seed artist? "Daryl Hall & John Oates"
+ * names "Hall & Oates"; "Tommy Bolin" (who also made an album called Private Eyes) does not.
+ */
+export function namesArtist(itunesName: string, seedArtist: string): boolean {
+  const words = new Set(norm(itunesName).split(' '))
+  return withoutThe(seedArtist).split(' ').every((w) => words.has(w))
+}
 
 async function findItunesArtist(name: string): Promise<{ artist: ItunesResult | null; quality: MatchQuality }> {
   const search = async (term: string) =>
@@ -265,23 +280,42 @@ export function earliestDate(dates: string[]): string {
   return sorted.find((d) => d.length === 10 && d.startsWith(earliest)) ?? earliest
 }
 
+/**
+ * Does a MusicBrainz artist credit name the seed artist? Exact, or the seed artist followed by
+ * more words: "Fugees (Refugee Camp)", "Rufus featuring Chaka Khan",
+ * "The Mahavishnu Orchestra with John McLaughlin". The title must match exactly as well.
+ */
+export function creditMatches(credit: string, artist: string): boolean {
+  const c = withoutThe(credit)
+  const a = withoutThe(artist)
+  return c === a || c.startsWith(`${a} `)
+}
+
+/** "Otis Blue / Otis Redding Sings Soul" is one album with two titles: either one matches. */
+export const titleMatches = (groupTitle: string, title: string): boolean =>
+  [groupTitle, ...groupTitle.split(' / ')].some((t) => norm(t) === norm(title))
+
 async function findReleaseGroup(seed: Seed): Promise<{ group: ReleaseGroup | null; officialDate: string; candidates: string[] }> {
   const query = `releasegroup:"${lucene(seed.title)}" AND artist:"${lucene(seed.artist)}" AND primarytype:album`
-  const json = await getJson<{ 'release-groups'?: ReleaseGroup[] }>(
-    `https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=10`,
-    'mb',
-  )
-  const groups = json['release-groups'] ?? []
+  const search = async (limit: number) =>
+    (
+      await getJson<{ 'release-groups'?: ReleaseGroup[] }>(
+        `https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=${limit}`,
+        'mb',
+      )
+    )['release-groups'] ?? []
   const credit = (g: ReleaseGroup) => (g['artist-credit'] ?? []).map((c) => c.name + (c.joinphrase ?? '')).join('')
   const secondary = (g: ReleaseGroup) => g['secondary-types'] ?? []
+  const isMatch = (g: ReleaseGroup) =>
+    titleMatches(g.title, seed.title) &&
+    !secondary(g).some((t) => EXCLUDED_SECONDARY.has(t)) &&
+    creditMatches(credit(g), seed.artist)
+  let groups = await search(10)
+  // Self-titled albums ("Santana") can be pushed out of the top 10 by compilations: look deeper.
+  if (!groups.some(isMatch)) groups = await search(50)
   // Prefer a studio album (no secondary types), then the earliest date.
   const matches = groups
-    .filter(
-      (g) =>
-        norm(g.title) === norm(seed.title) &&
-        !secondary(g).some((t) => EXCLUDED_SECONDARY.has(t)) &&
-        norm(credit(g)) === norm(seed.artist),
-    )
+    .filter(isMatch)
     .sort(
       (a, b) =>
         secondary(a).length - secondary(b).length ||
@@ -356,7 +390,8 @@ export async function lookup(seed: Seed): Promise<Lookup> {
 
 async function lookupItunes(seed: Seed) {
   const none = { edition: null, track: null, albumMatch: 'none' as MatchQuality, songMatch: 'none' as MatchQuality, candidates: [] as string[] }
-  const { artist, quality: artistMatch } = await findItunesArtist(seed.artist)
+  const { artist, quality } = await findItunesArtist(seed.artist)
+  let artistMatch = quality
   if (!artist) return { ...none, artistMatch }
 
   // limit=200 is the API's maximum; very prolific artists may not list every album.
@@ -368,11 +403,23 @@ async function lookupItunes(seed: Seed) {
     // The 200-album list can be filled with singles (Johnny Cash). Fall back to an album search,
     // keeping only results from the same artist ID so tribute albums can't slip in.
     const found = (await itunes(`search?term=${encodeURIComponent(`${seed.artist} ${seed.title}`)}&entity=album&limit=25&country=US`)).results
-      .filter((r) => r.wrapperType === 'collection' && r.artistId === artist.artistId)
+      .filter((r) => r.wrapperType === 'collection')
       .sort((a, b) => (a.releaseDate ?? '').localeCompare(b.releaseDate ?? ''))
-    const fallback = bestMatch(found, (a) => a.collectionName ?? '', seed.title)
+    const sameArtist = found.filter((r) => r.artistId === artist.artistId)
+    const fallback = bestMatch(sameArtist, (a) => a.collectionName ?? '', seed.title)
     if (fallback.quality === 'exact' || (fallback.item && !edition)) ({ item: edition, quality: albumMatch } = fallback)
-    albums.push(...found)
+    if (albumMatch !== 'exact') {
+      // iTunes may file the album under another name ("Hall & Oates" -> "Daryl Hall & John Oates").
+      // Accept an exact title from a different artist, but mark the artist inexact so a human
+      // confirms it (an exact title alone could be a karaoke or tribute album).
+      const named = found.filter((r) => namesArtist(r.artistName ?? '', seed.artist))
+      const other = bestMatch(named, (a) => a.collectionName ?? '', seed.title)
+      if (other.quality === 'exact') {
+        ;({ item: edition, quality: albumMatch } = other)
+        artistMatch = 'inexact'
+      }
+    }
+    albums.push(...sameArtist)
   }
   const firstWord = norm(seed.title).split(' ')[0]
   const candidates = albums
