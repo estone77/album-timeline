@@ -752,4 +752,92 @@ function renderChart() {
   const max = Math.max(10, ...counts.map(c => c.reduce((s, n) => s + n, 0)));
   $('bars').innerHTML = counts.map((c, i) => {
     const segs = c.map((n, gi) => n ? `<div class="seg" style="height:${n / max * 100}%;background:var(${G[gi][2]})"></div>` : '').join('');
-    return `<div class="col" tabindex="0" data-i="${i}" aria-label="${BINS[i][0]}–${BINS[i][1]}: ${c.reduce((s, n) => s + n, 0)} albums">${segs}</div>
+    return `<div class="col" tabindex="0" data-i="${i}" aria-label="${BINS[i][0]}–${BINS[i][1]}: ${c.reduce((s, n) => s + n, 0)} albums">${segs}</div>`;
+  }).join('');
+  $('ticks').innerHTML = BINS.map(([a]) => `<span>${a}</span>`).join('');
+}
+function showTip(col) {
+  const i = +col.dataset.i, c = binCounts()[i], tip = $('tip');
+  const total = c.reduce((s, n) => s + n, 0);
+  tip.innerHTML = `<b>${BINS[i][0]}–${BINS[i][1]} · ${total} albums</b>` +
+    G.map((g, gi) => c[gi] ? `<div><span style="display:flex;gap:6px;align-items:center"><i class="dot" style="background:var(${g[2]})"></i>${esc(g[1])}</span><span>${c[gi]}</span></div>` : '').join('');
+  tip.style.display = 'block';
+  const box = $('chart').getBoundingClientRect(), r = col.getBoundingClientRect();
+  let left = r.left - box.left + r.width / 2 - tip.offsetWidth / 2;
+  left = Math.max(0, Math.min(left, box.width - tip.offsetWidth));
+  tip.style.left = left + 'px'; tip.style.top = '8px';
+}
+
+function renderEras() {
+  const sel = albums.filter(isIn);
+  $('eras').innerHTML = ERAS.map(e => {
+    const n = sel.filter(e.test || (a => a.year >= e.from && a.year <= e.to)).length;
+    const scale = Math.max(e.hi * 1.4, n, 1);
+    const off = n < e.lo || n > e.hi;
+    return `<div class="era"><span>${e.name}</span><div class="track">
+      <div class="target" style="left:${e.lo / scale * 100}%;width:${(e.hi - e.lo) / scale * 100}%"></div>
+      <div class="fill" style="width:${n / scale * 100}%"></div></div>
+      <em class="${off ? 'off' : ''}">${n} <small>/ ${e.lo === 0 ? '≤' + e.hi : e.lo + '–' + e.hi}</small></em></div>`;
+  }).join('');
+}
+
+function renderLegend() {
+  $('legend').innerHTML = G.map(([k, name, v]) =>
+    `<button class="chip" data-g="${k}" aria-pressed="${genreFilter === k}"><i class="dot" style="background:var(${v})"></i>${esc(name)}</button>`).join('');
+}
+
+function renderList() {
+  const q = $('q').value.trim().toLowerCase(), show = $('show').value;
+  const keep = a => (!genreFilter || a.g === genreFilter)
+    && (!q || `${a.artist} ${a.title} ${a.song}`.toLowerCase().includes(q))
+    && (show === 'all' || (show === 'in' && isIn(a)) || (show === 'out' && !isIn(a)) || (show === 'changed' && flips.has(a.key)));
+  const decades = [];
+  for (let d = 1950; d <= 2010; d += 10) decades.push(d);
+  $('decades').innerHTML = decades.map(d => {
+    const rows = albums.filter(a => a.year >= d && a.year < d + 10 && keep(a))
+      .sort((x, y) => (x.alt - y.alt) || (x.year - y.year) || x.artist.localeCompare(y.artist));
+    if (!rows.length) return '';
+    const n = albums.filter(a => a.year >= d && a.year < d + 10 && isIn(a)).length;
+    return `<div class="decade"><h3>${d}s <span>${n} selected</span></h3><div class="list">${rows.map(a => `
+      <button class="al" data-k="${esc(a.key)}" aria-pressed="${isIn(a)}">
+        <span class="box">${isIn(a) ? '✓' : ''}</span>
+        <span><strong>${esc(a.title)}</strong><small>${esc(a.artist)} · “${esc(a.song)}”</small></span>
+        <span class="yr">${a.year}<span style="display:flex;gap:4px;align-items:center"><i class="dot" style="background:var(${G[gIndex[a.g]][2]})"></i>${a.alt ? '<span class="tag">alt</span>' : ''}</span></span>
+      </button>`).join('')}</div></div>`;
+  }).join('') || '<p class="note">No albums match.</p>';
+}
+
+$('decades').addEventListener('click', e => {
+  const b = e.target.closest('.al'); if (!b) return;
+  const k = b.dataset.k;
+  flips.has(k) ? flips.delete(k) : flips.add(k);
+  save(); render();
+});
+$('legend').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  genreFilter = genreFilter === b.dataset.g ? null : b.dataset.g;
+  renderLegend(); renderList();
+});
+$('q').addEventListener('input', renderList);
+$('show').addEventListener('change', renderList);
+$('bars').addEventListener('pointerover', e => { const c = e.target.closest('.col'); if (c) showTip(c); });
+$('bars').addEventListener('pointerleave', () => { $('tip').style.display = 'none'; });
+$('bars').addEventListener('focusin', e => { const c = e.target.closest('.col'); if (c) showTip(c); });
+$('bars').addEventListener('focusout', () => { $('tip').style.display = 'none'; });
+$('reset').addEventListener('click', () => { flips = new Set(); save(); render(); $('out').style.display = 'none'; });
+$('copy').addEventListener('click', async () => {
+  const removed = albums.filter(a => !a.alt && flips.has(a.key)).map(a => `- ${a.key} (${a.year})`);
+  const added = albums.filter(a => a.alt && flips.has(a.key)).map(a => `+ ${a.key} (${a.year})`);
+  const txt = (removed.length || added.length)
+    ? `Pool picker changes (${albums.filter(isIn).length} selected)\nRemoved:\n${removed.join('\n') || '(none)'}\nAdded:\n${added.join('\n') || '(none)'}`
+    : 'Pool picker: no changes from the default list.';
+  const out = $('out'); out.value = txt; out.style.display = 'block';
+  try { await navigator.clipboard.writeText(txt); $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy my changes', 1500); }
+  catch { out.select(); }
+});
+
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
