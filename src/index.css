@@ -3,6 +3,12 @@
   --fg: #f2f2f2;
   --muted: #a0a0a0;
   --accent: #ff5c8a;
+  --on-accent: #111;
+  --surface: #1e1e1e;
+  --line: #3a3a3a;
+  --right: #3ecf8e;
+  --wrong: #ff6b5c;
+  --radius: 10px;
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;

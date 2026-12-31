@@ -1,18 +1,220 @@
+/* Layout and components. Colours come from the design tokens in index.css. */
+
 .shell {
   max-width: 480px;
   margin: 0 auto;
-  padding: 24px 20px;
-  text-align: center;
+  padding: 12px 16px 40px;
 }
 
-.shell h1 {
-  font-size: 2rem;
-  margin: 24px 0 8px;
-}
-
-.dev-links a {
-  display: inline-block;
+button {
+  font: inherit;
   min-height: 44px; /* Apple's minimum touch-target size */
-  padding: 12px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  touch-action: manipulation; /* no double-tap zoom delay on iOS */
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  padding: 0 20px;
+}
+
+button.big {
+  font-size: 1.2rem;
+  min-height: 56px;
+  min-width: 200px;
+}
+
+a {
   color: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+/* Start and game-over screens */
+.screen {
+  text-align: center;
+  padding-top: 15dvh;
+}
+
+.screen h1 {
+  font-size: 2.2rem;
+  margin: 0 0 12px;
+}
+
+.screen .final {
+  font-size: 4rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Score bar */
+.hud {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  background: var(--bg);
+}
+
+.strike {
+  color: var(--line);
+  font-weight: 700;
+  margin: 0 3px;
+}
+
+.strike.on {
+  color: var(--wrong);
+}
+
+/* The album being placed */
+.now {
+  position: sticky;
+  top: 44px;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  box-shadow: 0 8px 16px var(--bg);
+}
+
+.now.right {
+  border-color: var(--right);
+}
+
+.now.wrong {
+  border-color: var(--wrong);
+}
+
+.now .art {
+  width: 120px;
+  height: 120px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.now-info {
+  min-width: 0;
+}
+
+.now .title {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.now .artist {
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.play {
+  width: 100%;
+  padding: 0 10px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.credit {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+.verdict {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+  margin: 10px 0 4px;
+}
+
+/* Timeline */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  margin: 4px 0;
+  line-height: 1.25;
+}
+
+.card img {
+  width: 48px;
+  height: 48px;
+  border-radius: 4px;
+  flex: none;
+}
+
+.card .date {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.card .title {
+  font-weight: 600;
+}
+
+.card .artist {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.card.placed {
+  outline: 2px solid var(--right);
+}
+
+.slot button {
+  width: 100%;
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted);
+}
+
+.slot.missed {
+  padding: 10px;
+  border: 2px dashed var(--wrong);
+  border-radius: var(--radius);
+  color: var(--wrong);
+  text-align: center;
+  margin: 4px 0;
 }
