@@ -24,13 +24,16 @@ Primary target: iPhone / iOS Safari. Roadmap and status live in `docs/STATUS.md`
 | `npm run lint` | Oxlint |
 | `npm run build` | Type-check, then production build into `dist/` |
 | `npm run curate` | Draft `albums.json` entries from the seed list (`-- --sample 30` for a pilot; ~1.7 h in full) |
+| `npm run curate:merge` | Merge `curation/accepted.json` into `src/data/albums.json` (validated, sorted by ID) |
 | `npm run spike:itunes` | Re-run the iTunes/MusicBrainz probe (rate-limited, ~2 min) |
 
 ## Layout
 
-- `src/game/` (planned): pure game rules as a reducer, `(state, action) => state`. No React,
+- `src/game/`: pure game rules (`endless.ts`) as a reducer, `(state, action) => state`. No React,
   DOM, or UI imports (Oxlint enforces this), so phase 2 (multiplayer) can run the same code on a server.
-- `src/ui/` (planned): React components.
+- `src/ui/`: React components (`Game.tsx`) and the shared audio hook.
+- `.github/workflows/deploy.yml`: test, lint, build, deploy to GitHub Pages on every push to `main`.
+  Live (unlisted): https://estone77.github.io/album-timeline/
 - `src/data/`: `albums.json` (curated source of truth), `albums.ts` (types), `validate.ts` (data-quality checks).
 - `curation/`: `seed-albums.json`, the final 545-album pool (artist, album, song, genre, approximate
   year; years unverified). The curation script writes `accepted.json` and `review.json` here

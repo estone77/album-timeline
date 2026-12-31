@@ -287,6 +287,14 @@ move them behind a server without a rewrite.
 | Data reconciliation | Comparing records across datasets by a shared key to find missing, extra, or duplicate rows | Checked the 545 selected album IDs against the catalog and both curation files |
 | Untracked file | A local file Git hasn't added to version control | The local Codex guide during the handoff check |
 | Production build | The optimized files a web server can deliver to players | Vite output in `dist/` |
+| MVP (minimum viable product) | The smallest version worth shipping to real users | v1: endless mode, no bonus guesses |
+| Critical path | The shortest chain of tasks that must finish before launch | Review page deferred |
+| CI/CD | Continuous integration / deployment: test and publish automatically on every push | `.github/workflows/deploy.yml` |
+| GitHub Actions | GitHub's built-in automation that runs workflows on events like a push | Deploy workflow |
+| Base path | The URL folder a site is served from, which every asset link must include | `/album-timeline/` in `vite.config.ts` |
+| Derived state | A value computed during render rather than stored | Best score = max(saved best, score) |
+| Fisher–Yates shuffle | An unbiased in-place shuffle | `shuffle()` in `Game.tsx` |
+| `noindex` | A meta tag asking search engines not to list a page | Unlisted site |
 
 ## Milestone log
 
@@ -308,6 +316,7 @@ move them behind a server without a rewrite.
 | 2026-12-30 | Full curation run: 385 accepted, 151 flagged for review; 39 tests pass |
 | 2026-12-30 | Verified the Codex handoff on Windows. All 39 tests, lint and the production build passed without code changes. |
 | 2026-12-31 | Reconciled all 545 selected album IDs. Found one extra 2019 album in the original catalog before the merge. |
+| 2026-12-31 | **v1 shipped:** 395-album catalog merged, endless-mode reducer (436 tests pass), mobile UI, GitHub Pages deploy via Actions |
 
 ## AI-assisted development workflow
 

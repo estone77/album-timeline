@@ -1,7 +1,8 @@
 # Status
 
-**Last updated:** 2026-12-31 (session 6)
-**Current phase:** 1 (single player). Setup complete; no gameplay built yet.
+**Last updated:** 2026-12-31 (session 7)
+**Current phase:** 1 (single player). Endless mode built and deploying to GitHub Pages:
+https://estone77.github.io/album-timeline/ (unlisted; share by link only).
 
 ## Where we left off
 
@@ -28,7 +29,13 @@ exactly once across the three files. Nine are already in `src/data/albums.json`,
 The tenth existing album, Billie Eilish's *When We All Fall Asleep, Where Do We Go?* (2019),
 is outside the selected pool. A merge that only skips duplicate IDs would leave 546 albums.
 
-**Next step 5b:** build the review page from the 151 saved flags. No new API run is needed.
+Session 7 (2026-12-31): shipped the MVP. `npm run curate:merge` merged the 385 accepted albums
+into `albums.json` (395 in total, including the extra 2019 album). The endless-mode reducer is in
+`src/game/endless.ts` (12 tests) and the UI is in `src/ui/`. A GitHub Actions workflow tests, lints, builds and
+deploys every push to `main`. 436 tests pass. Bonus guesses and the 151 flagged albums are not in v1.
+
+**Next:** enable Pages once (repo Settings > Pages > Source: GitHub Actions) and re-run the
+workflow if the first deploy failed. Then play-test on the iPhone, and after that build the review page (5b).
 
 Notes for picking up:
 - **Windows:** if PowerShell blocks `npm.ps1`, use `npm.cmd test`, `npm.cmd run lint` and
@@ -81,7 +88,8 @@ Notes for picking up:
 ## Roadmap
 
 1. **Single player**, built and played locally. *(current)*
-   - Deploy to free static hosting; share the link with friends.
+   - ~~Deploy to free static hosting~~ Done 2026-12-31 (GitHub Pages); share the link with friends.
+   - Bonus guesses (gold/platinum borders), after open questions 6–9.
    - Visual design pass, led by the owner, editing design tokens (CSS custom properties).
 2. **Multiplayer** with the 10-slot timeline. Later.
 
@@ -99,15 +107,15 @@ Notes for picking up:
 5. ~~Run the script over the seed list~~ Done 2026-12-30: 385 accepted, 151 flagged.
    - 5b. Build a review page for `curation/review.json`: each flag with its reasons, candidates,
      and one-click "accept with note" / edit; output fixed entries.
-   - 5c. Merge accepted + reviewed entries into `albums.json` (`npm run curate:merge`, not built
-     yet). Check the result against the selected pool, including the extra 2019 album noted
+   - 5c. Merge accepted + reviewed entries into `albums.json` (`npm run curate:merge`, built
+     2026-12-31; accepted entries merged, reviewed ones still to come). Check the result against the selected pool, including the extra 2019 album noted
      above, then run `npm test`.
 6. Decide the bonus-guess open questions (6–9 below).
-7. Plan the game state model (types + reducer in `src/game/`), then build the single-player UI.
+7. ~~Plan the game state model, then build the single-player UI.~~ Done 2026-12-31 (endless mode, no bonus guesses).
 
 ## Open questions
 
-1. **Apple's Search API terms.** They allow previews and artwork "only to promote store
+1. ~~**Apple's Search API terms.**~~ Decided 2026-12-31: attribute and keep unlisted (see the decision log). They allow previews and artwork "only to promote store
    content and not for entertainment purposes", require a store badge/link near each
    preview, "provided courtesy of iTunes" attribution, and streaming only (no download or
    cache). A game is entertainment, so this is a gray area. Decide before deploying: add the
@@ -117,7 +125,7 @@ Notes for picking up:
 3. ~~Same-month ties.~~ Decided 2026-12-29: either order is correct.
 4. **License.** The repo is public with no license (all rights reserved). Add MIT if you want
    others to be able to reuse the code.
-5. **Host** (GitHub Pages, Cloudflare Pages, Netlify). Leaning GitHub Pages: the repo is
+5. ~~**Host**~~ Decided 2026-12-31: GitHub Pages. Was: (GitHub Pages, Cloudflare Pages, Netlify). Leaning GitHub Pages: the repo is
    already there.
 6. **Artwork gives answers away.** Many covers print the artist name, and title-track songs
    share the album title. Hide or blur the artwork until both guesses are made, or accept it?
@@ -233,3 +241,7 @@ promotional-use terms (open question 1), not the technology.
 | 2026-12-30 | Never cache an empty MusicBrainz search; search 50 deep when the top 10 has no match | MusicBrainz returns count 0 under load (22 cached misses found); compilations push self-titled albums out of the top 10 |
 | 2026-12-30 | iTunes fallback may take an exact title from a differently named artist only if that name contains every word of the seed artist, and always marks the artist inexact (review) | "Hall & Oates" is "Daryl Hall & John Oates" on iTunes; the word check blocked Tommy Bolin's album of the same title |
 | 2026-12-30 | Commit `curation/accepted.json` and `review.json` | The review list must be reachable from both machines |
+| 2026-12-31 | Launch v1 with the 395 ready albums and no bonus guesses; the 151 flagged albums and the borders follow | Owner's call: something in production today |
+| 2026-12-31 | Host on GitHub Pages, deployed by GitHub Actions on every push to `main` (tests and lint gate the deploy) | Free, and the repo is already there |
+| 2026-12-31 | Apple terms: 'Listen on Apple Music' link and 'courtesy of iTunes' next to each preview; site unlisted (`noindex`) and shared only with friends | Owner's call (open question 1) |
+| 2026-12-31 | The reducer takes a pre-shuffled deck; shuffling and the high score live in the UI | Keeps `src/game` deterministic and testable |
