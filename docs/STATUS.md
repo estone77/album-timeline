@@ -34,8 +34,11 @@ into `albums.json` (395 in total, including the extra 2019 album). The endless-m
 `src/game/endless.ts` (12 tests) and the UI is in `src/ui/`. A GitHub Actions workflow tests, lints, builds and
 deploys every push to `main`. 436 tests pass. Bonus guesses and the 151 flagged albums are not in v1.
 
-**Next:** enable Pages once (repo Settings > Pages > Source: GitHub Actions) and re-run the
-workflow if the first deploy failed. Then play-test on the iPhone, and after that build the review page (5b).
+Pages enabled (Source: GitHub Actions) and the deploy succeeded. **Live and confirmed on the owner's iPhone
+2026-12-31.**
+
+**Next:** gather play-test feedback from friends, then bonus guesses (decide open questions 6–9) and
+the review page for the 151 flagged albums (5b).
 
 Notes for picking up:
 - **Windows:** if PowerShell blocks `npm.ps1`, use `npm.cmd test`, `npm.cmd run lint` and

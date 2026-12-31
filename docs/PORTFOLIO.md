@@ -317,6 +317,7 @@ move them behind a server without a rewrite.
 | 2026-12-30 | Verified the Codex handoff on Windows. All 39 tests, lint and the production build passed without code changes. |
 | 2026-12-31 | Reconciled all 545 selected album IDs. Found one extra 2019 album in the original catalog before the merge. |
 | 2026-12-31 | **v1 shipped:** 395-album catalog merged, endless-mode reducer (436 tests pass), mobile UI, GitHub Pages deploy via Actions |
+| 2026-12-31 | **Live in production:** playing on iPhone Safari at estone77.github.io/album-timeline |
 
 ## AI-assisted development workflow
 
