@@ -7,9 +7,9 @@ try to beat your high score. Name the artist for a gold border and the song for 
 - **Phase 1 (in progress):** single player, endless mode, playable from a link in iPhone Safari.
 - **Phase 2 (later):** multiplayer on a 10-slot timeline.
 
-Built for iPhone Safari with Vite, React, and TypeScript. Early development: the project
-setup, data-source spike, 545-album pool, and curation script are done; next is the full
-curation run, then gameplay.
+Built for iPhone Safari with Vite, React, and TypeScript. The curation run covered all
+545 selected albums. Next up is a review page for the 151 flagged albums, followed by
+the catalog merge and single-player gameplay.
 
 - [Status, roadmap, and decision log](docs/STATUS.md)
 - [Setup on a new machine](docs/SETUP.md)

@@ -1,6 +1,6 @@
 # Status
 
-**Last updated:** 2026-12-30 (session 5)
+**Last updated:** 2026-12-31 (session 6)
 **Current phase:** 1 (single player). Setup complete; no gameplay built yet.
 
 ## Where we left off
@@ -21,6 +21,13 @@ source dates are now allowed and iTunes `-01-01` dates are flagged (decision log
 Session 5 (2026-12-30): verified the Codex handoff on Windows with Node 26.15.1. All 39 tests,
 lint and the production build passed. The local `AGENTS.md` matches `CLAUDE.md` except for the
 app name. It was untracked at verification time, so check for it on the Mac.
+
+Session 6 (2026-12-31): matched the saved files by album ID. All 545 selected albums appear
+exactly once across the three files. Nine are already in `src/data/albums.json`, 385 are in
+`curation/accepted.json`, and 151 are in `curation/review.json`. All 39 tests passed.
+The tenth existing album, Billie Eilish's *When We All Fall Asleep, Where Do We Go?* (2019),
+is outside the selected pool. A merge that only skips duplicate IDs would leave 546 albums.
+
 **Next step 5b:** build the review page from the 151 saved flags. No new API run is needed.
 
 Notes for picking up:
@@ -93,7 +100,8 @@ Notes for picking up:
    - 5b. Build a review page for `curation/review.json`: each flag with its reasons, candidates,
      and one-click "accept with note" / edit; output fixed entries.
    - 5c. Merge accepted + reviewed entries into `albums.json` (`npm run curate:merge`, not built
-     yet: skip duplicate ids, then `npm test`).
+     yet). Check the result against the selected pool, including the extra 2019 album noted
+     above, then run `npm test`.
 6. Decide the bonus-guess open questions (6–9 below).
 7. Plan the game state model (types + reducer in `src/game/`), then build the single-player UI.
 

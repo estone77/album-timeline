@@ -1,7 +1,7 @@
 # Album Timeline: project write-up
 
 A running record for presenting this project. Everything here was actually built or decided;
-dates are in the milestone log. Status as of 2026-12-30: setup, data-source validation, date-validation rule, 545-album pool
+dates are in the milestone log. Status as of 2026-12-31: setup, data-source validation, date-validation rule, 545-album pool
 selection, and curation run done (385 of 536 albums auto-accepted, 151 queued for review);
 review, merge, and gameplay next.
 
@@ -284,6 +284,7 @@ move them behind a server without a rewrite.
 | False positive | A match or alert that looks right but isn't | Tommy Bolin's *Private Eyes* |
 | Guard condition | A check that must pass before an action is allowed | `namesArtist()` in the iTunes fallback |
 | Human-in-the-loop | An automated process that hands hard cases to a person | `review.json` |
+| Data reconciliation | Comparing records across datasets by a shared key to find missing, extra, or duplicate rows | Checked the 545 selected album IDs against the catalog and both curation files |
 | Untracked file | A local file Git hasn't added to version control | The local Codex guide during the handoff check |
 | Production build | The optimized files a web server can deliver to players | Vite output in `dist/` |
 
@@ -306,6 +307,7 @@ move them behind a server without a rewrite.
 | 2026-12-30 | Date rule extended to partial source dates (`YYYY`, `YYYY-MM`); iTunes `-01-01` placeholders flagged; 33 tests pass |
 | 2026-12-30 | Full curation run: 385 accepted, 151 flagged for review; 39 tests pass |
 | 2026-12-30 | Verified the Codex handoff on Windows. All 39 tests, lint and the production build passed without code changes. |
+| 2026-12-31 | Reconciled all 545 selected album IDs. Found one extra 2019 album in the original catalog before the merge. |
 
 ## AI-assisted development workflow
 
